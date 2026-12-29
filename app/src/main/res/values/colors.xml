@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- DoctorTop HealthTech Palette: Deep Navy + Medical Teal + Clean Neutrals -->
+    <color name="background">#F5F7FA</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="primary">#0E7C7B</color>
+    <color name="primary_dark">#0A5E5D</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="primary_light">#E6F4F4</color>
+
+    <color name="navy">#0F2942</color>
+    <color name="navy_deep">#091B2E</color>
+
+    <color name="text_primary">#102437</color>
+    <color name="text_secondary">#4A5E71</color>
+    <color name="text_muted">#6D8094</color>
+    <color name="border">#DCE4EC</color>
+
+    <!-- Semantic Status Colors (always paired with icon + text label) -->
+    <color name="status_green">#157F3D</color>
+    <color name="status_green_bg">#E7F6EC</color>
+    <color name="status_amber">#B45309</color>
+    <color name="status_amber_bg">#FEF3C7</color>
+    <color name="status_red">#B91C1C</color>
+    <color name="status_red_bg">#FEE2E2</color>
+    <color name="status_neutral">#475569</color>
+    <color name="status_neutral_bg">#EDF2F7</color>
+
+    <color name="demo_bg">#FFFBEB</color>
+    <color name="demo_text">#92400E</color>
+
+    <color name="danger">#B91C1C</color>
+    <color name="star">#D97706</color>
+    <color name="ic_background">#0F2942</color>
+
+    <color name="white">#FFFFFF</color>
+    <color name="red">#B91C1C</color>
+    <color name="hero_start">#0F2942</color>
+    <color name="hero_end">#0D3D47</color>
+    <color name="hero_text">#D7E8F0</color>
+
+    <color name="emergency_bg">#FEE2E2</color>
+    <color name="urg_red_bg">#FEE2E2</color>
+    <color name="urg_red">#B91C1C</color>
+    <color name="urg_orange_bg">#FFEDD5</color>
+    <color name="urg_orange">#C2410C</color>
+    <color name="urg_amber_bg">#FEF3C7</color>
+    <color name="urg_amber">#B45309</color>
+    <color name="urg_green_bg">#E7F6EC</color>
+    <color name="urg_green">#157F3D</color>
+</resources>

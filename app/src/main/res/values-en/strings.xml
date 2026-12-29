@@ -1,0 +1,266 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DoctorTop</string>
+    <string name="tagline">Know your doctor is ready before you leave home.</string>
+    <string name="demo_banner">DEMO ENVIRONMENT — Simulated clinic data. Not real clinical availability.</string>
+
+    <!-- Common -->
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="yes">Yes</string>
+    <string name="language">Language</string>
+    <string name="theme">Theme</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_system">System default</string>
+    <string name="logout">Log out</string>
+    <string name="profile">Profile</string>
+    <string name="profile_title">Account &amp; Settings</string>
+    <string name="profile_saved">Profile saved</string>
+    <string name="list_empty">The list is empty</string>
+    <string name="maps_not_found">No maps app found</string>
+    <string name="doctor_not_found">Doctor not found</string>
+
+    <!-- Auth -->
+    <string name="tab_login">Log in</string>
+    <string name="tab_register">Sign up</string>
+    <string name="full_name">Full name</string>
+    <string name="email_optional">Email address (optional)</string>
+    <string name="phone_optional">International phone (e.g. +998… / +49… / +1…)</string>
+    <string name="username_hint">Username or email</string>
+    <string name="password">Password</string>
+    <string name="btn_login">Log in</string>
+    <string name="btn_register">Create account</string>
+    <string name="err_fill_all">Please fill in all required fields</string>
+    <string name="err_password_short">Password must be at least 8 characters</string>
+    <string name="demo_quick_login_title">Quick Demo Accounts (Simulated Environment):</string>
+
+    <!-- Roles -->
+    <string name="role_patient">Patient</string>
+    <string name="role_doctor">Doctor</string>
+    <string name="role_clinic_admin">Clinic Administrator</string>
+    <string name="role_clinic_admin_short">Clinic Admin</string>
+    <string name="role_super_admin">Regional Administrator</string>
+
+    <!-- Home -->
+    <string name="home_headline">Find a doctor who\'s ready to see you.</string>
+    <string name="home_search_hint">Search specialty, doctor, or clinic</string>
+    <string name="btn_search_short">Search</string>
+    <string name="home_primary_cta">Find Available Doctors</string>
+    <string name="filter_available_now">Available Now</string>
+    <string name="filter_accepting_walkins">Accepting Walk-ins</string>
+    <string name="filter_working">Accepting Walk-ins</string>
+    <string name="home_map">Clinics on Map</string>
+    <string name="browse_by_specialty">Browse by Specialty</string>
+    <string name="section_nearby">Nearby Doctors</string>
+    <string name="section_recent">Recently Viewed Doctors</string>
+    <string name="see_all">See all</string>
+    <string name="live_on">● Live</string>
+    <string name="live_off">○ Offline</string>
+    <string name="network_error_banner">Cannot reach server: %1$s</string>
+
+    <!-- Emergency & Medical Safety (Country-Configurable) -->
+    <string name="home_emergency">Local Emergency Services</string>
+    <string name="home_emergency_generic">Emergency Services</string>
+    <string name="home_emergency_number">Emergency Services — %1$s</string>
+    <string name="emergency_banner_title">Medical emergency? Contact local emergency services</string>
+    <string name="emergency_notice">Never wait for a clinic confirmation in an emergency — contact local emergency services immediately.</string>
+    <string name="emergency_not_delayed">Need urgent emergency care? View local emergency number</string>
+    <string name="emergency_dialog_title">Emergency Services (%1$s)</string>
+    <string name="emergency_unconfigured_fallback">No verified emergency number is configured for %1$s. Dial your local emergency service immediately.</string>
+    <string name="emergency_source_line">Source: %1$s (verified: %2$s)</string>
+    <string name="call_number_btn">Call %1$s</string>
+    <string name="specialty_guide_disclaimer">DoctorTop does not provide diagnoses or triage scores. Choose a specialty to view verified available doctors.</string>
+
+    <!-- Trust Engine Badges (strictly separated) -->
+    <string name="badge_clinic_open">✓ Clinic Open</string>
+    <string name="badge_clinic_closed">✕ Clinic Closed</string>
+    <string name="badge_clinic_temp_closed">✕ Temporarily Closed</string>
+    <string name="badge_clinic_unconfirmed">◷ Clinic Unconfirmed</string>
+    <string name="badge_doctor_verified_onsite">✓ Doctor Verified On-site</string>
+    <string name="badge_onsite_unconfirmed">◷ On-site Unconfirmed</string>
+    <string name="badge_verification_expired">◷ Verification Expired</string>
+    <string name="badge_off_duty">○ Off Duty</string>
+    <string name="badge_accepting_walkins">✓ Accepting Walk-ins</string>
+    <string name="badge_accepting_walkins_cap">✓ Accepting Walk-ins (%1$d left)</string>
+    <string name="badge_busy">◷ Busy</string>
+    <string name="badge_on_break">◷ On Break</string>
+    <string name="badge_not_accepting">○ Not Accepting</string>
+    <string name="verified_mins_ago">Verified on-site %1$d minutes ago</string>
+    <string name="updated_mins_ago">Updated %1$d minutes ago</string>
+    <string name="status_expired_public">Verification expired — contact the clinic</string>
+    <string name="status_offline_public">Doctor is currently offline</string>
+    <string name="status_unconfirmed_public">Availability unconfirmed</string>
+
+    <!-- Search & Filters -->
+    <string name="doctors_title">Doctors</string>
+    <string name="more_filters">Filters</string>
+    <string name="filter_any">Any</string>
+    <string name="filter_dist_any">Distance: Any</string>
+    <string name="filter_dist_5km">Within 5 km</string>
+    <string name="filter_dist_15km">Within 15 km</string>
+    <string name="filter_access_wheelchair">Wheelchair Ramp Access</string>
+    <string name="filter_clear_all">Clear all filters</string>
+    <string name="doctors_found">%1$d doctors found</string>
+    <string name="no_doctors">No matching doctors found. Try adjusting filters.</string>
+    <string name="show_all_doctors">Show all doctors</string>
+    <string name="distance_km">%1$s km</string>
+    <string name="btn_directions">Directions</string>
+    <string name="btn_confirm_travel_short">Confirm Before I Travel</string>
+
+    <!-- Doctor Profile -->
+    <string name="doctor_profile_title">Doctor Profile</string>
+    <string name="btn_confirm_before_travel">Confirm Before I Travel</string>
+    <string name="confirm_disclaimer_short">Confirmation is not a clinical guarantee; clinics retain priority for urgent cases.</string>
+    <string name="confirm_disabled_reason">This doctor is not currently verified and accepting walk-ins. Choose another doctor or call the clinic.</string>
+    <string name="call_clinic">Call Clinic</string>
+    <string name="workplace">Clinic</string>
+    <string name="work_address">Address</string>
+    <string name="clinic_timezone_label">Clinic Local Time</string>
+    <string name="credentials_label">Licensing &amp; Credentials</string>
+    <string name="distance">Distance</string>
+    <string name="queue_wait_title">Expected Waiting Time</string>
+    <string name="wait_time_minutes">Approx. %1$d minutes (clinic reported)</string>
+    <string name="wait_time_unavailable">Waiting time unavailable — contact the clinic.</string>
+    <string name="qualifications_label">Qualifications</string>
+    <string name="qual_verified_tag">Verified</string>
+    <string name="qual_demo_tag">Demo Profile</string>
+    <string name="qual_unverified_tag">Unverified</string>
+    <string name="experience">Experience</string>
+    <string name="experience_years">%1$d years</string>
+    <string name="languages_label">Languages</string>
+    <string name="consultation_fee_label">Consultation Fee</string>
+    <string name="fee_unverified_short">Fee unverified</string>
+    <string name="fee_unverified_full">No clinic-verified consultation fee listed</string>
+    <string name="schedule_label">Working Schedule</string>
+    <string name="contact_label">Contact</string>
+    <string name="verified_reviews_title">Verified Visit Reviews</string>
+    <string name="no_verified_reviews">No verified patient reviews yet.</string>
+
+    <!-- Go-Ready Confirmation & Visit Pass -->
+    <string name="goready_title">Go-Ready Confirmation</string>
+    <string name="choose_arrival_window">Choose your approximate arrival window</string>
+    <string name="window_next_30">Within the next 30 minutes</string>
+    <string name="window_30_60">In 30–60 minutes</string>
+    <string name="window_1_2_hours">In 1–2 hours</string>
+    <string name="goready_legal_notice">A confirmation is not a guarantee of a medical consultation or clinical outcome. The clinic retains the ability to prioritize urgent cases. For emergencies, contact local emergency services immediately.</string>
+    <string name="step_request_sent">Request Sent</string>
+    <string name="step_clinic_responding">Clinic Responding</string>
+    <string name="step_clinic_responded">Clinic Responded</string>
+    <string name="step_awaiting_decision">Awaiting clinic decision</string>
+    <string name="step_alt_proposed">Alternative time proposed: %1$s</string>
+    <string name="expires_at_label">Expires at %1$s</string>
+    <string name="btn_open_visit_pass">Open Visit Pass</string>
+    <string name="btn_accept_alternative">Accept Alternative Time</string>
+    <string name="btn_cancel_request">Cancel Request</string>
+    <string name="confirm_cancel_visit_msg">Are you sure you want to cancel this visit confirmation?</string>
+    <string name="visit_window_line">Arrival window: %1$s · Expires: %2$s</string>
+    <string name="visit_pass_title">Visit Pass</string>
+    <string name="visit_pass_qr_desc">Visit confirmation QR code</string>
+    <string name="visit_pass_qr_privacy">This QR code identifies only your visit confirmation reference and exposes no private patient information.</string>
+    <string name="arrival_window_label">Confirmed Arrival Window</string>
+    <string name="confirmed_at_label">Confirmed At</string>
+    <string name="expiration_label">Pass Expires At</string>
+    <string name="clinic_note_label">Clinic Note</string>
+
+    <string name="visit_status_pending">Clinic Responding</string>
+    <string name="visit_status_accepted">Visit Confirmed</string>
+    <string name="visit_status_alternative">Alternative Time Offered</string>
+    <string name="visit_status_unavailable">Unavailable</string>
+    <string name="visit_status_expired">Expired</string>
+    <string name="visit_status_cancelled">Cancelled</string>
+    <string name="visit_status_arrived">Arrived at Clinic</string>
+    <string name="visit_status_completed">Visit Completed</string>
+
+    <!-- Map & Location -->
+    <string name="map_title">Clinics on Map</string>
+    <string name="map_offline_hint">No internet: map tiles may be blank, but the clinic list works.</string>
+    <string name="map_you">Your selected location</string>
+    <string name="doctors_here">Doctors</string>
+    <string name="clinic_verified_walkin_counts">Verified on-site: %1$d · Accepting walk-ins: %2$d</string>
+    <string name="my_location">My Location</string>
+    <string name="select_country_title">Select Country</string>
+    <string name="select_location_title">Select City / Location</string>
+    <string name="use_gps_once">Detect GPS Once</string>
+    <string name="location_gps_active">GPS Location Active</string>
+    <string name="location_manual_note">Using manual district selection (no continuous GPS tracking).</string>
+    <string name="location_declined_manual_hint">Location permission declined. You can select your district manually.</string>
+
+    <!-- Doctor Dashboard -->
+    <string name="doctor_shift_card_title">Today\'s Shift &amp; Walk-in Status</string>
+    <string name="action_start_shift">Start Shift</string>
+    <string name="action_verify_onsite">Verify On-site</string>
+    <string name="action_accept_walkins">Accept Walk-ins</string>
+    <string name="action_pause_walkins">Pause Walk-ins</string>
+    <string name="action_mark_busy">Mark Busy</string>
+    <string name="action_take_break">Take Break</string>
+    <string name="action_end_shift">End Shift</string>
+    <string name="confirm_end_shift_msg">End your shift now? Any pending patient requests will be marked unavailable.</string>
+    <string name="verify_onsite_dialog_msg">Enter the clinic\'s active 6-digit check-in code from the clinic administrator. GPS alone is never sufficient.</string>
+    <string name="clinic_code_hint">6-digit clinic code</string>
+    <string name="verify_btn">Verify</string>
+    <string name="walkin_capacity_prompt">Available walk-in slots for this period:</string>
+    <string name="checkin_ok">On-site presence verified.</string>
+    <string name="pending_requests_title">Pending Patient Requests</string>
+    <string name="accepted_visits_title">Accepted Visits</string>
+    <string name="recent_history_title">Recent Status History</string>
+    <string name="no_pending_requests">No pending Go-Ready requests.</string>
+    <string name="no_active_visits">No accepted visits right now.</string>
+    <string name="action_accept">Accept</string>
+    <string name="action_alt_time">Alt. Time</string>
+    <string name="action_decline">Decline</string>
+    <string name="action_mark_arrived">Arrived</string>
+    <string name="action_complete">Complete</string>
+    <string name="action_revoke">Revoke</string>
+
+    <!-- Clinic Admin -->
+    <string name="admin_panel">Clinic Admin Command Center</string>
+    <string name="admin_kpi_summary">On-site: %1$d/%2$d · Walk-in: %3$d · Pending: %4$d · Refresh: %5$d</string>
+    <string name="clinic_qr_title">Clinic Verification QR</string>
+    <string name="rotate_code_short">Rotate Code</string>
+    <string name="change_clinic_status">Clinic Status</string>
+    <string name="qr_rotated_toast">Verification code rotated</string>
+    <string name="qr_expired_short">Code Expired</string>
+    <string name="tab_requests">Requests</string>
+    <string name="tab_doctors">Doctors</string>
+    <string name="tab_analytics">Analytics</string>
+    <string name="col_shift">Shift</string>
+    <string name="col_onsite">On-site</string>
+    <string name="col_walkin">Walk-ins</string>
+    <string name="confirm_onsite_btn">Confirm On-site</string>
+    <string name="mark_absent_btn">Absent</string>
+
+    <!-- Server & Reminders -->
+    <string name="server_title">Backend Server URL</string>
+    <string name="server_help">Enter the DoctorTop server URL (e.g. https://... or local http://10.0.2.2:3000).</string>
+    <string name="server_connecting">Connecting…</string>
+    <string name="server_ok">Connected to DoctorTop server.</string>
+    <string name="server_fail">Could not connect to server.</string>
+    <string name="reminder_title">Are you still on-site?</string>
+    <string name="reminder_text">Open DoctorTop to refresh your clinic verification before it expires.</string>
+    <string name="notif_channel">Status reminders</string>
+
+    <!-- Specialties -->
+    <string name="specialty">Specialty</string>
+    <string name="sp_therapist">Therapist</string>
+    <string name="sp_neurologist">Neurologist</string>
+    <string name="sp_cardiologist">Cardiologist</string>
+    <string name="sp_pediatrician">Pediatrician</string>
+    <string name="sp_orthopedist">Orthopedist</string>
+    <string name="sp_gynecologist">Gynecologist</string>
+    <string name="sp_gastroenterologist">Gastroenterologist</string>
+    <string name="sp_dermatologist">Dermatologist</string>
+    <string name="sp_dentist">Dentist</string>
+    <string name="sp_ophthalmologist">Ophthalmologist</string>
+
+    <string name="cat_therapist_sub">General check-up, fever, respiratory care, preventive visits</string>
+    <string name="cat_cardio_sub">Blood pressure, heart health, ECG consultation</string>
+    <string name="cat_peds_sub">Child health, infant care, pediatric visits</string>
+    <string name="cat_neuro_sub">Headaches, sleep, nervous system consultations</string>
+    <string name="cat_ortho_sub">Back, joint, bone, and musculoskeletal care</string>
+    <string name="cat_gyn_sub">Women\'s health and consultations</string>
+    <string name="cat_gastro_sub">Digestive and abdominal care</string>
+    <string name="cat_derm_sub">Skin conditions, rashes, allergies</string>
+    <string name="cat_dentist_sub">Dental and oral care</string>
+    <string name="cat_oph_sub">Eye health and vision exams</string>
+</resources>

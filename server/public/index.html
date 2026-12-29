@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DoctorTop — Clinic Admin Command Center</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="demoBanner" class="demo-banner hidden" role="status">
+    <span class="badge-icon">⚠</span>
+    <span data-i18n="demo_banner">DEMO ENVIRONMENT — Simulated clinic and doctor data. Not real clinical availability.</span>
+  </div>
+
+  <!-- Login View -->
+  <main id="loginView" class="login-shell">
+    <div class="login-card">
+      <div class="brand-row">
+        <div class="brand-mark">+</div>
+        <div>
+          <h1>DoctorTop</h1>
+          <p class="subtitle" data-i18n="portal_subtitle">Clinic Admin Command Center</p>
+        </div>
+      </div>
+
+      <div class="lang-bar" role="group" aria-label="Language">
+        <button class="lang-btn" data-lang="uz">O'zbekcha</button>
+        <button class="lang-btn" data-lang="ru">Русский</button>
+        <button class="lang-btn active" data-lang="en">English</button>
+      </div>
+
+      <form id="loginForm" class="stack">
+        <label class="field">
+          <span data-i18n="username">Username</span>
+          <input id="loginUsername" type="text" autocomplete="username" required />
+        </label>
+        <label class="field">
+          <span data-i18n="password">Password</span>
+          <input id="loginPassword" type="password" autocomplete="current-password" required />
+        </label>
+        <div id="loginError" class="error-box hidden"></div>
+        <button type="submit" class="btn btn-primary btn-lg" data-i18n="sign_in">Sign In</button>
+      </form>
+    </div>
+  </main>
+
+  <!-- Command Center View -->
+  <div id="appView" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-mark sm">+</div>
+        <div>
+          <div class="topbar-title">DoctorTop <span class="pill-subtle" data-i18n="admin_portal">Clinic Command Center</span></div>
+          <div id="userMeta" class="topbar-sub"></div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span id="sseStatus" class="conn-pill conn-off">○ Offline</span>
+        <select id="clinicScopeSelect" class="select-sm hidden" aria-label="Clinic Scope"></select>
+        <div class="lang-bar compact">
+          <button class="lang-btn" data-lang="uz">UZ</button>
+          <button class="lang-btn" data-lang="ru">RU</button>
+          <button class="lang-btn" data-lang="en">EN</button>
+        </div>
+        <button id="btnLogout" class="btn btn-outline btn-sm" data-i18n="logout">Log Out</button>
+      </div>
+    </header>
+
+    <div id="netError" class="error-banner hidden"></div>
+
+    <div class="container">
+      <!-- KPI Grid -->
+      <section class="kpi-grid" id="kpiGrid" aria-label="Key Metrics"></section>
+
+      <!-- Clinic Controls + Rotating Check-in QR -->
+      <section class="two-col">
+        <article class="card">
+          <div class="card-head">
+            <h2 data-i18n="clinic_operations">Clinic Status & Queue</h2>
+            <span id="clinicStatusBadge" class="status-pill"></span>
+          </div>
+          <div id="clinicMeta" class="muted mb-12"></div>
+          <div class="form-row">
+            <label class="field flex-1">
+              <span data-i18n="clinic_status_label">Clinic Opening Status</span>
+              <select id="clinicStatusSelect">
+                <option value="OPEN">OPEN</option>
+                <option value="TEMPORARILY_CLOSED">TEMPORARILY_CLOSED</option>
+                <option value="CLOSED">CLOSED</option>
+                <option value="UNCONFIRMED">UNCONFIRMED</option>
+              </select>
+            </label>
+            <label class="field flex-1">
+              <span data-i18n="queue_wait_label">Queue Wait (min, blank = unavailable)</span>
+              <input id="queueWaitInput" type="number" min="0" max="360" placeholder="—" />
+            </label>
+          </div>
+          <div class="form-row">
+            <label class="field flex-1">
+              <span data-i18n="clinic_tz_label">Clinic IANA Timezone</span>
+              <select id="clinicTzSelect">
+                <option value="Asia/Tashkent">Asia/Tashkent</option>
+                <option value="Asia/Almaty">Asia/Almaty</option>
+                <option value="Europe/Istanbul">Europe/Istanbul</option>
+                <option value="Europe/Berlin">Europe/Berlin</option>
+                <option value="Europe/London">Europe/London</option>
+                <option value="America/New_York">America/New_York</option>
+                <option value="Asia/Dubai">Asia/Dubai</option>
+                <option value="UTC">UTC</option>
+              </select>
+            </label>
+            <label class="field flex-1">
+              <span data-i18n="clinic_currency_label">Currency (ISO 4217)</span>
+              <select id="clinicCurrencySelect">
+                <option value="UZS">UZS</option>
+                <option value="KZT">KZT</option>
+                <option value="TRY">TRY</option>
+                <option value="EUR">EUR</option>
+                <option value="GBP">GBP</option>
+                <option value="USD">USD</option>
+                <option value="AED">AED</option>
+              </select>
+            </label>
+          </div>
+          <button id="btnSaveClinic" class="btn btn-primary" data-i18n="save_clinic_status">Update Clinic Settings</button>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2 data-i18n="qr_title">Doctor On-Site Verification Code</h2>
+            <span id="qrTimer" class="status-pill pill-amber"></span>
+          </div>
+          <p class="muted mb-12" data-i18n="qr_help">Short-lived clinic code required for doctors to verify physical on-site presence. GPS alone is never accepted.</p>
+          <div class="qr-panel">
+            <canvas id="qrCanvas" width="132" height="132" aria-label="Verification code matrix"></canvas>
+            <div class="qr-details">
+              <div class="qr-code-label" data-i18n="active_code">Active Check-in Code</div>
+              <div id="qrCodeText" class="qr-code-value">------</div>
+              <div id="qrPayloadText" class="mono-small"></div>
+              <button id="btnRotateQr" class="btn btn-outline mt-8" data-i18n="rotate_qr">Rotate Verification Code</button>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Tabs -->
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="requests" data-i18n="tab_requests">Go-Ready Visit Requests</button>
+        <button class="tab" data-tab="doctors" data-i18n="tab_doctors">Live Doctor Availability</button>
+        <button class="tab" data-tab="analytics" data-i18n="tab_analytics">Analytics & Audit Trail</button>
+      </nav>
+
+      <!-- Tab: Visit Requests -->
+      <section id="panel-requests" class="card">
+        <div class="card-head wrap">
+          <h2 data-i18n="visit_queue_title">Go-Ready Confirmation Queue</h2>
+          <div class="inline-group">
+            <input id="refLookupInput" type="text" placeholder="DT-XXXXX" class="input-sm" />
+            <button id="btnLookupRef" class="btn btn-outline btn-sm" data-i18n="verify_pass">Verify Pass</button>
+          </div>
+        </div>
+        <div id="lookupResult" class="lookup-box hidden"></div>
+        <div id="requestsList" class="request-list"></div>
+      </section>
+
+      <!-- Tab: Doctors -->
+      <section id="panel-doctors" class="card hidden">
+        <div class="card-head wrap">
+          <h2 data-i18n="live_avail_title">Live Doctor Availability</h2>
+          <button id="btnOpenAddDoctor" class="btn btn-primary btn-sm" data-i18n="add_doctor">+ Add Doctor</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th data-i18n="col_doctor">Doctor</th>
+                <th data-i18n="col_shift">Shift</th>
+                <th data-i18n="col_onsite">On-Site</th>
+                <th data-i18n="col_walkin">Walk-ins</th>
+                <th data-i18n="col_verified">Last Verified</th>
+                <th data-i18n="col_actions">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="doctorsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Tab: Analytics & Audit -->
+      <section id="panel-analytics" class="hidden">
+        <div class="two-col">
+          <article class="card">
+            <h2 data-i18n="analytics_title">Operational Analytics</h2>
+            <p class="muted mb-12" data-i18n="analytics_note">Observed platform events only — no unverified avoided-trip claims.</p>
+            <div id="analyticsGrid" class="analytics-grid"></div>
+          </article>
+          <article class="card">
+            <h2 data-i18n="audit_title">Verification Audit Log</h2>
+            <div id="auditLogList" class="audit-list"></div>
+          </article>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Add Doctor Modal -->
+  <dialog id="addDoctorModal" class="modal">
+    <form id="addDoctorForm" class="stack">
+      <div class="card-head">
+        <h3 data-i18n="add_doctor">Add Doctor</h3>
+        <button type="button" class="btn-icon" id="closeAddDoctor">✕</button>
+      </div>
+      <label class="field">
+        <span data-i18n="full_name">Full Name</span>
+        <input id="docFullName" required />
+      </label>
+      <div class="form-row">
+        <label class="field flex-1">
+          <span data-i18n="username">Username</span>
+          <input id="docUsername" required />
+        </label>
+      </div>
+      <div class="form-row">
+        <label class="field flex-1">
+          <span data-i18n="specialty">Specialty</span>
+          <select id="docSpecialty">
+            <option value="therapist">Therapist</option>
+            <option value="cardiologist">Cardiologist</option>
+            <option value="pediatrician">Pediatrician</option>
+            <option value="neurologist">Neurologist</option>
+            <option value="orthopedist">Orthopedist</option>
+            <option value="gynecologist">Gynecologist</option>
+            <option value="gastroenterologist">Gastroenterologist</option>
+            <option value="dermatologist">Dermatologist</option>
+            <option value="dentist">Dentist</option>
+            <option value="ophthalmologist">Ophthalmologist</option>
+          </select>
+        </label>
+        <label class="field flex-1">
+          <span data-i18n="qual_status">Credential Status</span>
+          <select id="docQualStatus">
+            <option value="UNVERIFIED">UNVERIFIED</option>
+            <option value="VERIFIED">VERIFIED</option>
+          </select>
+        </label>
+      </div>
+      <div class="form-row">
+        <label class="field flex-1">
+          <span data-i18n="password">Temporary Password (min 8)</span>
+          <input id="docPassword" type="password" minlength="8" required />
+        </label>
+        <label class="field flex-1">
+          <span data-i18n="fee_label">Consultation Fee (clinic currency, optional)</span>
+          <input id="docFee" type="text" inputmode="decimal" placeholder="e.g. 150000 or 45.50" />
+        </label>
+      </div>
+      <label class="inline-group" style="font-size:0.85rem;color:var(--navy);font-weight:600;">
+        <input id="docFeeVerified" type="checkbox" />
+        <span>Fee officially verified by clinic administration</span>
+      </label>
+      <div class="form-row">
+        <label class="field flex-1">
+          <span data-i18n="languages_csv">Languages (e.g. en, uz, ru, de)</span>
+          <input id="docLanguages" value="en, uz, ru" />
+        </label>
+      </div>
+      <div id="addDoctorError" class="error-box hidden"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" id="cancelAddDoctor" data-i18n="cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary" data-i18n="save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Alternative Time Modal -->
+  <dialog id="altTimeModal" class="modal">
+    <form id="altTimeForm" class="stack">
+      <div class="card-head">
+        <h3 data-i18n="offer_alt_title">Propose Alternative Arrival Window</h3>
+        <button type="button" class="btn-icon" id="closeAltModal">✕</button>
+      </div>
+      <input type="hidden" id="altVisitId" />
+      <label class="field">
+        <span data-i18n="alt_offset_label">Suggested Start (minutes from now)</span>
+        <select id="altOffsetMins">
+          <option value="30">In 30 minutes (30 min window)</option>
+          <option value="60">In 60 minutes (30 min window)</option>
+          <option value="90">In 90 minutes (30 min window)</option>
+          <option value="120">In 2 hours (45 min window)</option>
+        </select>
+      </label>
+      <label class="field">
+        <span data-i18n="note_optional">Note for patient (optional)</span>
+        <input id="altNote" placeholder="e.g., Doctor finishes current consultation at 15:30" />
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" id="cancelAltModal" data-i18n="cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary" data-i18n="send_alternative">Send Alternative Time</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,266 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DoctorTop</string>
+    <string name="tagline">Убедитесь, что врач готов принять вас, до выхода из дома.</string>
+    <string name="demo_banner">ДЕМО-СРЕДА — Смоделированные данные клиник. Не реальная клиническая доступность.</string>
+
+    <!-- Common -->
+    <string name="cancel">Отмена</string>
+    <string name="save">Сохранить</string>
+    <string name="yes">Да</string>
+    <string name="language">Язык</string>
+    <string name="theme">Тема</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_dark">Тёмная</string>
+    <string name="theme_system">Как в системе</string>
+    <string name="logout">Выйти</string>
+    <string name="profile">Профиль</string>
+    <string name="profile_title">Аккаунт и настройки</string>
+    <string name="profile_saved">Профиль сохранён</string>
+    <string name="list_empty">Список пуст</string>
+    <string name="maps_not_found">Приложение карт не найдено</string>
+    <string name="doctor_not_found">Врач не найден</string>
+
+    <!-- Auth -->
+    <string name="tab_login">Вход</string>
+    <string name="tab_register">Регистрация</string>
+    <string name="full_name">ФИО</string>
+    <string name="email_optional">Электронная почта (необязательно)</string>
+    <string name="phone_optional">Международный телефон (например +998… / +49…)</string>
+    <string name="username_hint">Имя пользователя или email</string>
+    <string name="password">Пароль</string>
+    <string name="btn_login">Войти</string>
+    <string name="btn_register">Создать аккаунт</string>
+    <string name="err_fill_all">Заполните все обязательные поля</string>
+    <string name="err_password_short">Пароль должен быть не короче 8 символов</string>
+    <string name="demo_quick_login_title">Быстрый демо-вход (тестовая среда):</string>
+
+    <!-- Roles -->
+    <string name="role_patient">Пациент</string>
+    <string name="role_doctor">Врач</string>
+    <string name="role_clinic_admin">Администратор клиники</string>
+    <string name="role_clinic_admin_short">Админ клиники</string>
+    <string name="role_super_admin">Региональный админ</string>
+
+    <!-- Home -->
+    <string name="home_headline">Найдите врача, который готов принять вас сейчас.</string>
+    <string name="home_search_hint">Поиск по специальности, врачу или клинике</string>
+    <string name="btn_search_short">Найти</string>
+    <string name="home_primary_cta">Найти доступных врачей</string>
+    <string name="filter_available_now">Доступны сейчас</string>
+    <string name="filter_accepting_walkins">Приём без записи</string>
+    <string name="filter_working">Идёт приём</string>
+    <string name="home_map">Клиники на карте</string>
+    <string name="browse_by_specialty">Выбрать по специальности</string>
+    <string name="section_nearby">Врачи рядом с вами</string>
+    <string name="section_recent">Недавно просмотренные</string>
+    <string name="see_all">Все</string>
+    <string name="live_on">● Онлайн</string>
+    <string name="live_off">○ Офлайн</string>
+    <string name="network_error_banner">Нет связи с сервером: %1$s</string>
+
+    <!-- Emergency & Medical Safety (Country-Configurable) -->
+    <string name="home_emergency">Местная экстренная служба</string>
+    <string name="home_emergency_generic">Экстренная помощь</string>
+    <string name="home_emergency_number">Экстренная помощь — %1$s</string>
+    <string name="emergency_banner_title">Экстренная ситуация? Звоните в местную экстренную службу</string>
+    <string name="emergency_notice">При неотложном состоянии не ждите подтверждения клиники — немедленно звоните в местную экстренную службу.</string>
+    <string name="emergency_not_delayed">Нужна экстренная помощь? Показать номер</string>
+    <string name="emergency_dialog_title">Экстренная связь (%1$s)</string>
+    <string name="emergency_unconfigured_fallback">Для %1$s не настроен проверенный экстренный номер. Немедленно позвоните в местную службу экстренной помощи.</string>
+    <string name="emergency_source_line">Источник: %1$s (проверено: %2$s)</string>
+    <string name="call_number_btn">Позвонить %1$s</string>
+    <string name="specialty_guide_disclaimer">DoctorTop не ставит диагнозы. Выберите направление, чтобы увидеть подтверждённых врачей, принимающих сейчас.</string>
+
+    <!-- Trust Engine Badges -->
+    <string name="badge_clinic_open">✓ Клиника открыта</string>
+    <string name="badge_clinic_closed">✕ Клиника закрыта</string>
+    <string name="badge_clinic_temp_closed">✕ Временно закрыта</string>
+    <string name="badge_clinic_unconfirmed">◷ Статус клиники не подтверждён</string>
+    <string name="badge_doctor_verified_onsite">✓ Врач подтверждён на месте</string>
+    <string name="badge_onsite_unconfirmed">◷ Присутствие не подтверждено</string>
+    <string name="badge_verification_expired">◷ Подтверждение истекло</string>
+    <string name="badge_off_duty">○ Не на смене</string>
+    <string name="badge_accepting_walkins">✓ Приём без записи открыт</string>
+    <string name="badge_accepting_walkins_cap">✓ Приём открыт (%1$d мест)</string>
+    <string name="badge_busy">◷ Занят</string>
+    <string name="badge_on_break">◷ На перерыве</string>
+    <string name="badge_not_accepting">○ Приём приостановлен</string>
+    <string name="verified_mins_ago">Подтверждён на месте %1$d мин назад</string>
+    <string name="updated_mins_ago">Обновлено %1$d мин назад</string>
+    <string name="status_expired_public">Подтверждение истекло — свяжитесь с клиникой</string>
+    <string name="status_offline_public">Врач сейчас офлайн</string>
+    <string name="status_unconfirmed_public">Статус не подтверждён</string>
+
+    <!-- Search & Filters -->
+    <string name="doctors_title">Врачи</string>
+    <string name="more_filters">Фильтры</string>
+    <string name="filter_any">Любые</string>
+    <string name="filter_dist_any">Расстояние: любое</string>
+    <string name="filter_dist_5km">В пределах 5 км</string>
+    <string name="filter_dist_15km">В пределах 15 км</string>
+    <string name="filter_access_wheelchair">Пандус для колясок</string>
+    <string name="filter_clear_all">Сбросить фильтры</string>
+    <string name="doctors_found">Найдено врачей: %1$d</string>
+    <string name="no_doctors">Подходящие врачи не найдены. Измените фильтры.</string>
+    <string name="show_all_doctors">Показать всех врачей</string>
+    <string name="distance_km">%1$s км</string>
+    <string name="btn_directions">Маршрут</string>
+    <string name="btn_confirm_travel_short">Подтвердить визит</string>
+
+    <!-- Doctor Profile -->
+    <string name="doctor_profile_title">Профиль врача</string>
+    <string name="btn_confirm_before_travel">Подтвердить перед выездом</string>
+    <string name="confirm_disclaimer_short">Подтверждение не гарантирует медицинскую услугу; экстренные случаи имеют приоритет.</string>
+    <string name="confirm_disabled_reason">Врач сейчас не подтверждён для приёма без записи. Выберите другого врача или позвоните в клинику.</string>
+    <string name="call_clinic">Позвонить в клинику</string>
+    <string name="workplace">Клиника</string>
+    <string name="work_address">Адрес</string>
+    <string name="clinic_timezone_label">Местное время клиники</string>
+    <string name="credentials_label">Лицензии и подтверждения</string>
+    <string name="distance">Расстояние</string>
+    <string name="queue_wait_title">Время ожидания</string>
+    <string name="wait_time_minutes">Около %1$d мин (данные клиники)</string>
+    <string name="wait_time_unavailable">Время ожидания недоступно — свяжитесь с клиникой.</string>
+    <string name="qualifications_label">Квалификация</string>
+    <string name="qual_verified_tag">Проверено</string>
+    <string name="qual_demo_tag">Демо-профиль</string>
+    <string name="qual_unverified_tag">Не проверено</string>
+    <string name="experience">Стаж</string>
+    <string name="experience_years">%1$d лет</string>
+    <string name="languages_label">Языки</string>
+    <string name="consultation_fee_label">Стоимость приёма</string>
+    <string name="fee_unverified_short">Цена не подтверждена</string>
+    <string name="fee_unverified_full">Подтверждённая цена клиникой не указана</string>
+    <string name="schedule_label">График работы</string>
+    <string name="contact_label">Контакты</string>
+    <string name="verified_reviews_title">Отзывы после подтверждённых визитов</string>
+    <string name="no_verified_reviews">Подтверждённых отзывов пока нет.</string>
+
+    <!-- Go-Ready Confirmation & Visit Pass -->
+    <string name="goready_title">Подтверждение Go-Ready</string>
+    <string name="choose_arrival_window">Выберите ориентировочное время прибытия</string>
+    <string name="window_next_30">В ближайшие 30 минут</string>
+    <string name="window_30_60">Через 30–60 минут</string>
+    <string name="window_1_2_hours">Через 1–2 часа</string>
+    <string name="goready_legal_notice">Подтверждение не является гарантией консультации или клинического результата. Клиника может отдавать приоритет экстренным случаям. В экстренной ситуации немедленно звоните в местную службу экстренной помощи.</string>
+    <string name="step_request_sent">Запрос отправлен</string>
+    <string name="step_clinic_responding">Клиника рассматривает запрос</string>
+    <string name="step_clinic_responded">Клиника ответила</string>
+    <string name="step_awaiting_decision">Ожидание решения клиники</string>
+    <string name="step_alt_proposed">Предложено другое время: %1$s</string>
+    <string name="expires_at_label">Действует до %1$s</string>
+    <string name="btn_open_visit_pass">Открыть пропуск на визит</string>
+    <string name="btn_accept_alternative">Принять предложенное время</string>
+    <string name="btn_cancel_request">Отменить запрос</string>
+    <string name="confirm_cancel_visit_msg">Отменить это подтверждение визита?</string>
+    <string name="visit_window_line">Окно прибытия: %1$s · Истекает: %2$s</string>
+    <string name="visit_pass_title">Пропуск на визит</string>
+    <string name="visit_pass_qr_desc">QR-код пропуска</string>
+    <string name="visit_pass_qr_privacy">QR-код содержит только номер подтверждения и не раскрывает личные данные пациента.</string>
+    <string name="arrival_window_label">Подтверждённое окно прибытия</string>
+    <string name="confirmed_at_label">Время подтверждения</string>
+    <string name="expiration_label">Действителен до</string>
+    <string name="clinic_note_label">Комментарий клиники</string>
+
+    <string name="visit_status_pending">Ожидание ответа клиники</string>
+    <string name="visit_status_accepted">Визит подтверждён</string>
+    <string name="visit_status_alternative">Предложено другое время</string>
+    <string name="visit_status_unavailable">Приём недоступен</string>
+    <string name="visit_status_expired">Срок запроса истёк</string>
+    <string name="visit_status_cancelled">Отменено</string>
+    <string name="visit_status_arrived">Пациент прибыл</string>
+    <string name="visit_status_completed">Визит завершён</string>
+
+    <!-- Map & Location -->
+    <string name="map_title">Клиники на карте</string>
+    <string name="map_offline_hint">Нет интернета: карта может не загрузиться, но список работает.</string>
+    <string name="map_you">Вы здесь</string>
+    <string name="doctors_here">Врачи</string>
+    <string name="clinic_verified_walkin_counts">На месте: %1$d · Приём открыт: %2$d</string>
+    <string name="my_location">Моё местоположение</string>
+    <string name="select_country_title">Выберите страну</string>
+    <string name="select_location_title">Выберите город / район</string>
+    <string name="use_gps_once">Определить по GPS (однократно)</string>
+    <string name="location_gps_active">GPS местоположение активно</string>
+    <string name="location_manual_note">Используется выбранный район (без постоянного отслеживания GPS).</string>
+    <string name="location_declined_manual_hint">Доступ к GPS отклонён. Выберите район вручную.</string>
+
+    <!-- Doctor Dashboard -->
+    <string name="doctor_shift_card_title">Текущая смена и статус приёма</string>
+    <string name="action_start_shift">Начать смену</string>
+    <string name="action_verify_onsite">Подтвердить на месте</string>
+    <string name="action_accept_walkins">Открыть приём</string>
+    <string name="action_pause_walkins">Приостановить</string>
+    <string name="action_mark_busy">Занят</string>
+    <string name="action_take_break">Перерыв</string>
+    <string name="action_end_shift">Завершить смену</string>
+    <string name="confirm_end_shift_msg">Завершить смену? Ожидающие запросы станут недоступны.</string>
+    <string name="verify_onsite_dialog_msg">Введите 6-значный код клиники от администратора. Одного GPS недостаточно.</string>
+    <string name="clinic_code_hint">6-значный код клиники</string>
+    <string name="verify_btn">Подтвердить</string>
+    <string name="walkin_capacity_prompt">Свободные места для приёма без записи:</string>
+    <string name="checkin_ok">Присутствие в клинике подтверждено.</string>
+    <string name="pending_requests_title">Ожидающие запросы пациентов</string>
+    <string name="accepted_visits_title">Подтверждённые визиты</string>
+    <string name="recent_history_title">История обновлений</string>
+    <string name="no_pending_requests">Ожидающих запросов нет.</string>
+    <string name="no_active_visits">Активных визитов нет.</string>
+    <string name="action_accept">Подтвердить</string>
+    <string name="action_alt_time">Другое время</string>
+    <string name="action_decline">Отклонить</string>
+    <string name="action_mark_arrived">Прибыл</string>
+    <string name="action_complete">Завершить</string>
+    <string name="action_revoke">Отозвать</string>
+
+    <!-- Clinic Admin -->
+    <string name="admin_panel">Центр управления клиникой</string>
+    <string name="admin_kpi_summary">На месте: %1$d/%2$d · Приём: %3$d · Запросы: %4$d · Обновить: %5$d</string>
+    <string name="clinic_qr_title">QR-код проверки клиники</string>
+    <string name="rotate_code_short">Обновить код</string>
+    <string name="change_clinic_status">Статус клиники</string>
+    <string name="qr_rotated_toast">Код подтверждения обновлён</string>
+    <string name="qr_expired_short">Код истёк</string>
+    <string name="tab_requests">Запросы</string>
+    <string name="tab_doctors">Врачи</string>
+    <string name="tab_analytics">Аналитика</string>
+    <string name="col_shift">Смена</string>
+    <string name="col_onsite">На месте</string>
+    <string name="col_walkin">Приём</string>
+    <string name="confirm_onsite_btn">Подтвердить</string>
+    <string name="mark_absent_btn">Отсутствует</string>
+
+    <!-- Server & Reminders -->
+    <string name="server_title">Адрес сервера</string>
+    <string name="server_help">Укажите URL сервера DoctorTop (например https://... или локальный http://10.0.2.2:3000).</string>
+    <string name="server_connecting">Подключение…</string>
+    <string name="server_ok">Подключено к серверу.</string>
+    <string name="server_fail">Не удалось подключиться к серверу.</string>
+    <string name="reminder_title">Вы всё ещё в клинике?</string>
+    <string name="reminder_text">Обновите подтверждение в DoctorTop, иначе статус присутствия истечёт.</string>
+    <string name="notif_channel">Напоминания о статусе</string>
+
+    <!-- Specialties -->
+    <string name="specialty">Специальность</string>
+    <string name="sp_therapist">Терапевт</string>
+    <string name="sp_neurologist">Невролог</string>
+    <string name="sp_cardiologist">Кардиолог</string>
+    <string name="sp_pediatrician">Педиатр</string>
+    <string name="sp_orthopedist">Ортопед</string>
+    <string name="sp_gynecologist">Гинеколог</string>
+    <string name="sp_gastroenterologist">Гастроэнтеролог</string>
+    <string name="sp_dermatologist">Дерматолог</string>
+    <string name="sp_dentist">Стоматолог</string>
+    <string name="sp_ophthalmologist">Офтальмолог</string>
+
+    <string name="cat_therapist_sub">Общий осмотр, простуда, температура, профилактика</string>
+    <string name="cat_cardio_sub">Давление, сердце, консультация по ЭКГ</string>
+    <string name="cat_peds_sub">Здоровье и осмотр детей</string>
+    <string name="cat_neuro_sub">Головная боль, сон, нервная система</string>
+    <string name="cat_ortho_sub">Спина, суставы, травмы</string>
+    <string name="cat_gyn_sub">Женское здоровье и консультации</string>
+    <string name="cat_gastro_sub">Желудок и пищеварение</string>
+    <string name="cat_derm_sub">Кожа, высыпания, аллергия</string>
+    <string name="cat_dentist_sub">Зубы и полость рта</string>
+    <string name="cat_oph_sub">Зрение и здоровье глаз</string>
+</resources>

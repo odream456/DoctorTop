@@ -1,0 +1,17 @@
+{
+  "name": "doctortop-server",
+  "version": "2.0.0",
+  "description": "DoctorTop Verified Real-Time Healthcare Access backend API, SSE hub, and Clinic Admin Web Command Center",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "private": true,
+  "dependencies": {
+    "pg": "^8.23.1"
+  }
+}

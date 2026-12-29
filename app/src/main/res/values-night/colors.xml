@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="background">#0B1622</color>
+    <color name="surface">#132334</color>
+    <color name="primary">#22B5B3</color>
+    <color name="primary_dark">#7EE0DE</color>
+    <color name="on_primary">#072424</color>
+    <color name="primary_light">#13373D</color>
+
+    <color name="navy">#091B2E</color>
+    <color name="navy_deep">#06121F</color>
+
+    <color name="text_primary">#E8F0F7</color>
+    <color name="text_secondary">#A6BACD</color>
+    <color name="text_muted">#7D95AB</color>
+    <color name="border">#243A50</color>
+
+    <color name="status_green">#6EE7B7</color>
+    <color name="status_green_bg">#123426</color>
+    <color name="status_amber">#FCD34D</color>
+    <color name="status_amber_bg">#362A10</color>
+    <color name="status_red">#FCA5A5</color>
+    <color name="status_red_bg">#3B181C</color>
+    <color name="status_neutral">#CBD5E1</color>
+    <color name="status_neutral_bg">#1E2E3F</color>
+
+    <color name="demo_bg">#362A10</color>
+    <color name="demo_text">#FDE68A</color>
+
+    <color name="danger">#FCA5A5</color>
+    <color name="star">#FBBF24</color>
+
+    <color name="emergency_bg">#3B181C</color>
+    <color name="urg_red_bg">#3B181C</color>
+    <color name="urg_red">#FCA5A5</color>
+    <color name="urg_orange_bg">#3A2514</color>
+    <color name="urg_orange">#FDBA74</color>
+    <color name="urg_amber_bg">#362A10</color>
+    <color name="urg_amber">#FCD34D</color>
+    <color name="urg_green_bg">#123426</color>
+    <color name="urg_green">#6EE7B7</color>
+</resources>

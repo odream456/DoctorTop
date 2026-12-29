@@ -1,0 +1,22 @@
+# Render Free Web Service Blueprint ($0/month, no credit card required)
+# Pair with Neon Free PostgreSQL (DATABASE_URL) for permanent data persistence across spin-downs/restarts.
+services:
+  - type: web
+    name: doctortop-api
+    plan: free
+    runtime: node
+    rootDir: server
+    buildCommand: npm install --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false # Paste your Neon Free PostgreSQL connection string in Render Dashboard
+      - key: SEED_DEMO
+        value: "false" # Set to "true" ONLY for public demonstration environments
+      - key: ALLOWED_ORIGIN
+        value: "*"
