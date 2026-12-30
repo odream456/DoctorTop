@@ -172,7 +172,7 @@ class TripReadinessActivity : AppCompatActivity() {
                 text = getString(DemoLocalizer.readinessCheckTitleRes(chk.code))
                 textSize = 14f
                 setTypeface(null, android.graphics.Typeface.BOLD)
-                setTextColor(ContextCompat.getColor(this@TripReadinessActivity, R.color.navy))
+                setTextColor(ContextCompat.getColor(this@TripReadinessActivity, R.color.heading_text))
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             })
             header.addView(TextView(this).apply {

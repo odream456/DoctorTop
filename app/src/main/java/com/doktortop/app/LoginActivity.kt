@@ -13,6 +13,7 @@ import com.doktortop.app.data.AppPrefs
 import com.doktortop.app.data.GeoCatalogStore
 import com.doktortop.app.data.Role
 import com.doktortop.app.data.SessionUser
+import com.doktortop.app.data.SupportedLanguages
 import com.doktortop.app.demo.DemoEntryOrigin
 import com.doktortop.app.demo.DemoModeManager
 import com.doktortop.app.demo.DemoNetworkPolicy
@@ -20,6 +21,7 @@ import com.doktortop.app.util.UiHelper
 import com.doktortop.app.util.UserLocation
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup
+import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.textfield.TextInputEditText
 
 class LoginActivity : AppCompatActivity() {
@@ -32,6 +34,8 @@ class LoginActivity : AppCompatActivity() {
     private lateinit var etPhone: TextInputEditText
     private lateinit var etUsername: TextInputEditText
     private lateinit var etPassword: TextInputEditText
+    private lateinit var cbRememberMe: MaterialCheckBox
+    private lateinit var btnLanguageSelector: MaterialButton
     private lateinit var tvError: TextView
     private lateinit var progress: ProgressBar
     private lateinit var btnSubmit: MaterialButton
@@ -62,16 +66,23 @@ class LoginActivity : AppCompatActivity() {
         etPhone = findViewById(R.id.etPhone)
         etUsername = findViewById(R.id.etUsername)
         etPassword = findViewById(R.id.etPassword)
+        cbRememberMe = findViewById(R.id.cbRememberMe)
+        btnLanguageSelector = findViewById(R.id.btnLanguageSelector)
         tvError = findViewById(R.id.tvError)
         progress = findViewById(R.id.progressLogin)
         btnSubmit = findViewById(R.id.btnSubmit)
         tvDemoBanner = findViewById(R.id.tvDemoBanner)
         btnEmergencyLogin = findViewById(R.id.btnEmergencyLogin)
 
-        val current = AppPrefs.language(this)
-        bindLanguage(R.id.btnLangUz, "uz", current)
-        bindLanguage(R.id.btnLangRu, "ru", current)
-        bindLanguage(R.id.btnLangEn, "en", current)
+        cbRememberMe.isChecked = false
+        updateLanguagePill()
+        btnLanguageSelector.setOnClickListener {
+            UiHelper.showLanguageDialog(this) { updateLanguagePill() }
+        }
+
+        if (AppPrefs.consumeSessionExpiredNotice(this)) {
+            showError(getString(R.string.session_expired_notice))
+        }
 
         findViewById<MaterialButtonToggleGroup>(R.id.toggleMode)
             .addOnButtonCheckedListener { _, checkedId, isChecked ->
@@ -105,10 +116,9 @@ class LoginActivity : AppCompatActivity() {
         }
     }
 
-    private fun bindLanguage(buttonId: Int, tag: String, current: String) {
-        val b = findViewById<MaterialButton>(buttonId)
-        b.alpha = if (tag == current) 1f else 0.6f
-        b.setOnClickListener { if (tag != current) AppPrefs.setLanguage(this, tag) }
+    private fun updateLanguagePill() {
+        val current = SupportedLanguages.find(AppPrefs.language(this))
+        btnLanguageSelector.text = "${current.nativeName} ▾"
     }
 
     private fun setMode(register: Boolean) {
@@ -140,10 +150,11 @@ class LoginActivity : AppCompatActivity() {
                 showError(getString(R.string.err_password_short))
                 return
             }
+            val rememberMe = cbRememberMe.isChecked
             setBusy(true)
             ApiClient.registerPatient(
                 this, fullName, username, email, password, phone,
-                UserLocation.countryCode, AppPrefs.language(this)
+                UserLocation.countryCode, AppPrefs.language(this), rememberMe
             ) { res ->
                 setBusy(false)
                 when (res) {
@@ -156,8 +167,9 @@ class LoginActivity : AppCompatActivity() {
                 showError(getString(R.string.err_fill_all))
                 return
             }
+            val rememberMe = cbRememberMe.isChecked
             setBusy(true)
-            ApiClient.login(this, username, password) { res ->
+            ApiClient.login(this, username, password, rememberMe) { res ->
                 setBusy(false)
                 when (res) {
                     is ApiResult.Ok -> openHome(res.data.user)

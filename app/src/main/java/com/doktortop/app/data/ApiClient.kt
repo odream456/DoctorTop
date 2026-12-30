@@ -152,7 +152,13 @@ object ApiClient {
 
     // ------------------------------------------------------------------ Auth
 
-    fun login(ctx: Context, identifier: String, password: String, onDone: (ApiResult<AuthResponse>) -> Unit) {
+    fun login(
+        ctx: Context,
+        identifier: String,
+        password: String,
+        rememberMe: Boolean = false,
+        onDone: (ApiResult<AuthResponse>) -> Unit
+    ) {
         val body = JSONObject().put("identifier", identifier).put("password", password)
         runAsync(ctx, "POST", "/api/auth/login", body = body, auth = false, parser = { j, _ ->
             val auth = AuthResponse(
@@ -160,7 +166,7 @@ object ApiClient {
                 user = parseUser(j.getJSONObject("user")),
                 demoMode = j.optBoolean("demoMode", false)
             )
-            AppPrefs.saveSession(ctx, auth.token, auth.user, auth.demoMode)
+            AppPrefs.saveSession(ctx, auth.token, auth.user, auth.demoMode, rememberMe)
             auth
         }, onDone = onDone)
     }
@@ -174,6 +180,7 @@ object ApiClient {
         phone: String,
         countryCode: String,
         preferredLanguage: String,
+        rememberMe: Boolean = false,
         onDone: (ApiResult<AuthResponse>) -> Unit
     ) {
         val body = JSONObject()
@@ -191,7 +198,7 @@ object ApiClient {
                 user = parseUser(j.getJSONObject("user")),
                 demoMode = j.optBoolean("demoMode", false)
             )
-            AppPrefs.saveSession(ctx, auth.token, auth.user, auth.demoMode)
+            AppPrefs.saveSession(ctx, auth.token, auth.user, auth.demoMode, rememberMe)
             auth
         }, onDone = onDone)
     }
@@ -211,7 +218,7 @@ object ApiClient {
             .put("preferredLanguage", preferredLanguage)
         runAsync(ctx, "PATCH", "/api/auth/me", body = body, auth = true, parser = { j, _ ->
             val u = parseUser(j.getJSONObject("user"))
-            AppPrefs.token(ctx)?.let { tok -> AppPrefs.saveSession(ctx, tok, u, AppPrefs.isDemoMode(ctx)) }
+            AppPrefs.updateSessionUser(ctx, u)
             u
         }, onDone = onDone)
     }

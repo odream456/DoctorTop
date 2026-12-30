@@ -142,7 +142,7 @@ class FollowUpLoopActivity : AppCompatActivity() {
                 text = ev.title
                 textSize = 13f
                 setTypeface(null, android.graphics.Typeface.BOLD)
-                setTextColor(ContextCompat.getColor(this@FollowUpLoopActivity, R.color.navy))
+                setTextColor(ContextCompat.getColor(this@FollowUpLoopActivity, R.color.heading_text))
             })
             card.addView(TextView(this).apply {
                 text = ev.detail

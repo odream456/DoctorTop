@@ -127,7 +127,7 @@ class AccessMapActivity : AppCompatActivity() {
             text = "#$index  ${DemoLocalizer.clinicName(this@AccessMapActivity, clinic)}"
             textSize = 15f
             setTypeface(null, android.graphics.Typeface.BOLD)
-            setTextColor(ContextCompat.getColor(this@AccessMapActivity, R.color.navy))
+            setTextColor(ContextCompat.getColor(this@AccessMapActivity, R.color.heading_text))
         })
 
         card.addView(TextView(this).apply {

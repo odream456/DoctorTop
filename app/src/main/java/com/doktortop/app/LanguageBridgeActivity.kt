@@ -11,6 +11,8 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import com.doktortop.app.data.AppPrefs
+import com.doktortop.app.data.SupportedLanguages
 import com.doktortop.app.demo.BridgeCategory
 import com.doktortop.app.demo.BridgePhrase
 import com.doktortop.app.demo.DemoModeManager
@@ -41,11 +43,15 @@ class LanguageBridgeActivity : AppCompatActivity() {
     private var clinicLang = "uz"
     private var selectedCategory: BridgeCategory? = null
 
-    private val langs = arrayOf("uz", "ru", "en")
-    private val langLabels = arrayOf("O‘zbekcha (UZ)", "Русский (RU)", "English (EN)")
+    private val langs = SupportedLanguages.all.map { it.tag }.toTypedArray()
+    private val langLabels = SupportedLanguages.all.map { "${it.nativeName} (${it.tag.uppercase()})" }.toTypedArray()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        patientLang = AppPrefs.language(this)
+        if (patientLang == clinicLang) {
+            clinicLang = if (patientLang == "en") "uz" else "en"
+        }
         setContentView(R.layout.activity_language_bridge)
 
         demoBannerRoot = findViewById(R.id.demoBannerRoot)
@@ -154,7 +160,7 @@ class LanguageBridgeActivity : AppCompatActivity() {
                 text = "${clinicLang.uppercase()}: ${phrase.textFor(clinicLang)}"
                 textSize = 16f
                 setTypeface(null, android.graphics.Typeface.BOLD)
-                setTextColor(ContextCompat.getColor(this@LanguageBridgeActivity, R.color.navy))
+                setTextColor(ContextCompat.getColor(this@LanguageBridgeActivity, R.color.heading_text))
                 setPadding(0, 8, 0, 12)
             })
 
@@ -184,7 +190,7 @@ class LanguageBridgeActivity : AppCompatActivity() {
         val view = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(52, 44, 52, 32)
-            setBackgroundColor(ContextCompat.getColor(this@LanguageBridgeActivity, R.color.white))
+            setBackgroundColor(ContextCompat.getColor(this@LanguageBridgeActivity, R.color.surface))
         }
         view.addView(TextView(this).apply {
             text = "${presentation.clinicLang.uppercase()} — ${getString(R.string.bridge_show_reception)}"
@@ -196,7 +202,7 @@ class LanguageBridgeActivity : AppCompatActivity() {
             text = presentation.clinicText
             textSize = 24f
             setTypeface(null, android.graphics.Typeface.BOLD)
-            setTextColor(ContextCompat.getColor(this@LanguageBridgeActivity, R.color.navy))
+            setTextColor(ContextCompat.getColor(this@LanguageBridgeActivity, R.color.heading_text))
             setPadding(0, 18, 0, 22)
         })
         view.addView(TextView(this).apply {

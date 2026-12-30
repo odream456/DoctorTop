@@ -95,7 +95,7 @@ class CompareClinicsActivity : AppCompatActivity() {
 
             val title = TextView(this).apply {
                 text = c.name
-                setTextColor(getColor(R.color.navy))
+                setTextColor(getColor(R.color.heading_text))
                 textSize = 16f
                 setTypeface(null, android.graphics.Typeface.BOLD)
             }

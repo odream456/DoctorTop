@@ -162,7 +162,7 @@ class ServiceRecoveryActivity : AppCompatActivity() {
                 text = ev.title
                 textSize = 13f
                 setTypeface(null, android.graphics.Typeface.BOLD)
-                setTextColor(ContextCompat.getColor(this@ServiceRecoveryActivity, R.color.navy))
+                setTextColor(ContextCompat.getColor(this@ServiceRecoveryActivity, R.color.heading_text))
             })
             card.addView(TextView(this).apply {
                 text = ev.detail
@@ -193,7 +193,7 @@ class ServiceRecoveryActivity : AppCompatActivity() {
             text = "$altClinicName  •  ${opt.suggestedWindow}"
             textSize = 15f
             setTypeface(null, android.graphics.Typeface.BOLD)
-            setTextColor(ContextCompat.getColor(this@ServiceRecoveryActivity, R.color.navy))
+            setTextColor(ContextCompat.getColor(this@ServiceRecoveryActivity, R.color.heading_text))
         })
         card.addView(TextView(this).apply {
             text = "${opt.doctor.fullName} ($altSpec) • $altSvcName"

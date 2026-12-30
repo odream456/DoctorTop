@@ -92,7 +92,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:textColor="@color/navy"
+                    android:textColor="@color/heading_text"
                     android:textSize="15sp"
                     android:textStyle="bold" />
 
@@ -153,7 +153,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/readiness_prep_title"
-                    android:textColor="@color/navy"
+                    android:textColor="@color/heading_text"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
@@ -172,7 +172,7 @@
                 android:layout_marginTop="14dp"
                 android:layout_marginBottom="6dp"
                 android:text="@string/readiness_signals_title"
-                android:textColor="@color/navy"
+                android:textColor="@color/heading_text"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 

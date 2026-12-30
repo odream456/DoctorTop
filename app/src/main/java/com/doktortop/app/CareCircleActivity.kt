@@ -68,7 +68,7 @@ class CareCircleActivity : AppCompatActivity() {
                 text = "${DemoLocalizer.careActionLabel(this@CareCircleActivity, ev.action)} • ${ev.companionName}"
                 textSize = 13f
                 setTypeface(null, android.graphics.Typeface.BOLD)
-                setTextColor(ContextCompat.getColor(this@CareCircleActivity, R.color.navy))
+                setTextColor(ContextCompat.getColor(this@CareCircleActivity, R.color.heading_text))
             })
             card.addView(TextView(this).apply {
                 text = ev.details
@@ -96,7 +96,7 @@ class CareCircleActivity : AppCompatActivity() {
             text = "${comp.name} (${comp.relationship})"
             textSize = 15f
             setTypeface(null, android.graphics.Typeface.BOLD)
-            setTextColor(ContextCompat.getColor(this@CareCircleActivity, R.color.navy))
+            setTextColor(ContextCompat.getColor(this@CareCircleActivity, R.color.heading_text))
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         })
         header.addView(TextView(this).apply {

@@ -776,4 +776,9 @@
     <string name="demo_fu_item_3">Schedule return check-in slot if requested (Demo)</string>
     <string name="demo_fu_reminder_off">Local demo reminder off</string>
     <string name="demo_fu_reminder_on">Local demo reminder enabled (offline)</string>
+
+    <!-- DoctorTop 5.1.2: Secure Remember Me & Session Persistence -->
+    <string name="remember_me_label">Remember me on this device</string>
+    <string name="remember_me_hint">Stay signed in on this device. Only enable on a trusted personal phone.</string>
+    <string name="session_expired_notice">Your saved session expired. Please sign in again.</string>
 </resources>

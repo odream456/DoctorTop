@@ -134,7 +134,7 @@ class CheckerActivity : AppCompatActivity() {
             val title = TextView(this).apply {
                 val dist = c.distanceKm?.let { " · ${Geo.formatKm(it)}" } ?: ""
                 text = "${c.name}$dist"
-                setTextColor(getColor(R.color.navy))
+                setTextColor(getColor(R.color.heading_text))
                 textSize = 15f
                 setTypeface(null, android.graphics.Typeface.BOLD)
             }

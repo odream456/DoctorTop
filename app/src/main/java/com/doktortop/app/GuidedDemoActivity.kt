@@ -123,7 +123,7 @@ class GuidedDemoActivity : AppCompatActivity() {
                 text = DemoLocalizer.guidedStepTitle(this@GuidedDemoActivity, step.id)
                 textSize = 16f
                 setTypeface(null, android.graphics.Typeface.BOLD)
-                setTextColor(ContextCompat.getColor(this@GuidedDemoActivity, R.color.navy))
+                setTextColor(ContextCompat.getColor(this@GuidedDemoActivity, R.color.heading_text))
                 setPadding(0, 12, 0, 6)
             }
 

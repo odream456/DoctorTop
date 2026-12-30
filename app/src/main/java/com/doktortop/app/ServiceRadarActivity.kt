@@ -161,7 +161,7 @@ class ServiceRadarActivity : AppCompatActivity() {
             text = "${DemoLocalizer.serviceName(this@ServiceRadarActivity, svc)}  •  ${DemoLocalizer.specialtyLabel(this@ServiceRadarActivity, svc.specialty)}"
             textSize = 16f
             setTypeface(null, android.graphics.Typeface.BOLD)
-            setTextColor(ContextCompat.getColor(this@ServiceRadarActivity, R.color.navy))
+            setTextColor(ContextCompat.getColor(this@ServiceRadarActivity, R.color.heading_text))
         }
 
         val clinicLine = TextView(this).apply {

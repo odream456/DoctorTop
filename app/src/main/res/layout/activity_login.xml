@@ -37,53 +37,28 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:gravity="end|center_vertical"
                 android:orientation="horizontal">
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnLangUz"
-                    android:layout_width="0dp"
-                    android:layout_height="44dp"
-                    android:layout_marginEnd="4dp"
-                    android:layout_weight="1"
+                    android:id="@+id/btnLanguageSelector"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:contentDescription="@string/language"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
-                    android:text="O'zbekcha"
+                    android:minWidth="0dp"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
+                    android:text="English ▾"
                     android:textAllCaps="false"
-                    android:textColor="@color/navy"
+                    android:textColor="@color/white"
                     android:textSize="13sp"
-                    app:backgroundTint="@color/white"
-                    app:cornerRadius="22dp" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnLangRu"
-                    android:layout_width="0dp"
-                    android:layout_height="44dp"
-                    android:layout_marginStart="4dp"
-                    android:layout_marginEnd="4dp"
-                    android:layout_weight="1"
-                    android:insetTop="0dp"
-                    android:insetBottom="0dp"
-                    android:text="Русский"
-                    android:textAllCaps="false"
-                    android:textColor="@color/navy"
-                    android:textSize="13sp"
-                    app:backgroundTint="@color/white"
-                    app:cornerRadius="22dp" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnLangEn"
-                    android:layout_width="0dp"
-                    android:layout_height="44dp"
-                    android:layout_marginStart="4dp"
-                    android:layout_weight="1"
-                    android:insetTop="0dp"
-                    android:insetBottom="0dp"
-                    android:text="English"
-                    android:textAllCaps="false"
-                    android:textColor="@color/navy"
-                    android:textSize="13sp"
-                    app:backgroundTint="@color/white"
-                    app:cornerRadius="22dp" />
+                    android:textStyle="bold"
+                    app:backgroundTint="@color/hero_pill_bg"
+                    app:cornerRadius="20dp"
+                    app:strokeColor="@color/hero_pill_stroke"
+                    app:strokeWidth="1dp" />
             </LinearLayout>
 
             <LinearLayout
@@ -97,6 +72,7 @@
                     android:layout_width="60dp"
                     android:layout_height="60dp"
                     android:contentDescription="@string/app_name"
+                    android:layoutDirection="ltr"
                     android:scaleType="fitCenter"
                     android:src="@drawable/logo" />
 
@@ -237,6 +213,34 @@
                     android:inputType="textPassword" />
             </com.google.android.material.textfield.TextInputLayout>
 
+            <!-- Secure Remember Me (unchecked by default) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="vertical">
+
+                <com.google.android.material.checkbox.MaterialCheckBox
+                    android:id="@+id/cbRememberMe"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:checked="false"
+                    android:minHeight="44dp"
+                    android:text="@string/remember_me_label"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/tvRememberMeHint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingStart="34dp"
+                    android:paddingEnd="8dp"
+                    android:text="@string/remember_me_hint"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
             <TextView
                 android:id="@+id/tvError"
                 android:layout_width="match_parent"
@@ -274,7 +278,7 @@
                 android:layout_marginTop="12dp"
                 android:text="@string/btn_explore_demo"
                 android:textAllCaps="false"
-                android:textColor="@color/navy"
+                android:textColor="@color/heading_text"
                 android:textSize="15sp"
                 app:cornerRadius="14dp"
                 app:strokeColor="@color/primary" />

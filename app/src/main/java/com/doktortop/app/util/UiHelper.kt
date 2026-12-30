@@ -297,15 +297,20 @@ object UiHelper {
             .show()
     }
 
-    fun showLanguageDialog(activity: AppCompatActivity) {
-        val tags = arrayOf("uz", "ru", "en")
-        val names = arrayOf("O\u2018zbekcha", "\u0420\u0443\u0441\u0441\u043a\u0438\u0439", "English")
-        val current = tags.indexOf(AppPrefs.language(activity)).coerceAtLeast(0)
+    fun showLanguageDialog(activity: AppCompatActivity, onSelected: (String) -> Unit = {}) {
+        val langs = com.doktortop.app.data.SupportedLanguages.all
+        val names = langs.map { it.nativeName }.toTypedArray()
+        val currentTag = AppPrefs.language(activity)
+        val current = langs.indexOfFirst { it.tag == currentTag }.coerceAtLeast(0)
         AlertDialog.Builder(activity)
             .setTitle(R.string.language)
             .setSingleChoiceItems(names, current) { dialog, which ->
                 dialog.dismiss()
-                AppPrefs.setLanguage(activity, tags[which])
+                val chosenTag = langs[which].tag
+                if (chosenTag != currentTag) {
+                    AppPrefs.setLanguage(activity, chosenTag)
+                }
+                onSelected(chosenTag)
             }
             .setNegativeButton(R.string.cancel, null)
             .show()

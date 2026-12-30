@@ -94,7 +94,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:fontFamily="monospace"
-                    android:textColor="@color/navy"
+                    android:textColor="@color/heading_text"
                     android:textSize="40sp"
                     android:textStyle="bold" />
 

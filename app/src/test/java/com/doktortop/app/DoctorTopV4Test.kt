@@ -50,8 +50,8 @@ class DoctorTopV4Test {
     fun buildConfigPointsToHttpsProductionBackend() {
         assertEquals("https://doctortop.onrender.com", BuildConfig.DEFAULT_API_URL)
         assertTrue(BuildConfig.DEFAULT_API_URL.startsWith("https://"))
-        assertEquals("5.1.1", BuildConfig.VERSION_NAME)
-        assertEquals(7, BuildConfig.VERSION_CODE)
+        assertEquals("5.1.2", BuildConfig.VERSION_NAME)
+        assertEquals(8, BuildConfig.VERSION_CODE)
     }
 
     @Test

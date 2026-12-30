@@ -92,7 +92,7 @@
                 android:id="@+id/tvAdminClinicName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="@color/navy"
+                android:textColor="@color/heading_text"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 

@@ -162,7 +162,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/clinic_pulse_title"
-                        android:textColor="@color/navy"
+                        android:textColor="@color/heading_text"
                         android:textSize="13sp"
                         android:textStyle="bold" />
 

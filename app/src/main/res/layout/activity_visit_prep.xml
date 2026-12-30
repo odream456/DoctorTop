@@ -65,7 +65,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/prep_docs_header"
-                    android:textColor="@color/navy"
+                    android:textColor="@color/heading_text"
                     android:textSize="15sp"
                     android:textStyle="bold" />
 
@@ -92,7 +92,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/prep_checklist_header"
-                    android:textColor="@color/navy"
+                    android:textColor="@color/heading_text"
                     android:textSize="15sp"
                     android:textStyle="bold" />
 
@@ -198,7 +198,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/prep_timeline_header"
-                    android:textColor="@color/navy"
+                    android:textColor="@color/heading_text"
                     android:textSize="15sp"
                     android:textStyle="bold" />
 

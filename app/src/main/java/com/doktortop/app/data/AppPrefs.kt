@@ -15,11 +15,13 @@ object AppPrefs {
     private fun p(ctx: Context) =
         ctx.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
-    fun language(ctx: Context): String = p(ctx).getString("lang", "en") ?: "en"
+    fun language(ctx: Context): String =
+        SupportedLanguages.normalize(p(ctx).getString("lang", SupportedLanguages.DEFAULT_TAG))
 
     fun setLanguage(ctx: Context, tag: String) {
-        p(ctx).edit().putString("lang", tag).apply()
-        AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
+        val normalized = SupportedLanguages.normalize(tag)
+        p(ctx).edit().putString("lang", normalized).apply()
+        AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(normalized))
     }
 
     fun themeMode(ctx: Context): Int =
@@ -47,43 +49,41 @@ object AppPrefs {
         p(ctx).edit().putString("server_url", u).apply()
     }
 
-    fun token(ctx: Context): String? = p(ctx).getString("jwt_token", null)
+    fun token(ctx: Context): String? {
+        purgeLegacyPlaintextSession(ctx)
+        return SecureSessionManager.get(ctx).token()
+    }
 
-    fun saveSession(ctx: Context, token: String, user: SessionUser, demoMode: Boolean) {
-        p(ctx).edit()
-            .putString("jwt_token", token)
-            .putString("user_id", user.id)
-            .putString("user_role", user.role.name)
-            .putString("user_name", user.fullName)
-            .putString("user_username", user.username)
-            .putString("user_email", user.email)
-            .putString("user_phone", user.phone)
-            .putBoolean("user_phone_verified", user.phoneVerified)
-            .putString("user_country", user.countryCode)
-            .putString("user_lang", user.preferredLanguage)
-            .putString("user_clinic_id", user.clinicId)
-            .putBoolean("demo_mode", demoMode)
-            .apply()
+    fun saveSession(
+        ctx: Context,
+        token: String,
+        user: SessionUser,
+        demoMode: Boolean,
+        rememberMe: Boolean = false
+    ) {
+        val prevUserId = SecureSessionManager.get(ctx).currentUser()?.id
+        if (prevUserId != null && prevUserId != user.id) {
+            LocalCache.clearAll(ctx)
+        }
+        purgeLegacyPlaintextSession(ctx)
+        SecureSessionManager.get(ctx).saveSession(token, user, demoMode, rememberMe)
+        setDemoMode(ctx, demoMode)
+    }
+
+    fun updateSessionUser(ctx: Context, user: SessionUser) {
+        SecureSessionManager.get(ctx).updateUser(user)
     }
 
     fun currentUser(ctx: Context): SessionUser? {
-        val tok = token(ctx) ?: return null
-        if (tok.isBlank()) return null
-        val sp = p(ctx)
-        val id = sp.getString("user_id", null) ?: return null
-        return SessionUser(
-            id = id,
-            role = Role.parse(sp.getString("user_role", null)),
-            fullName = sp.getString("user_name", "") ?: "",
-            username = sp.getString("user_username", "") ?: "",
-            email = sp.getString("user_email", null),
-            phone = sp.getString("user_phone", "") ?: "",
-            phoneVerified = sp.getBoolean("user_phone_verified", false),
-            countryCode = sp.getString("user_country", null),
-            preferredLanguage = sp.getString("user_lang", "en") ?: "en",
-            clinicId = sp.getString("user_clinic_id", null)
-        )
+        purgeLegacyPlaintextSession(ctx)
+        return SecureSessionManager.get(ctx).currentUser()
     }
+
+    fun isRememberedSession(ctx: Context): Boolean =
+        SecureSessionManager.get(ctx).isRemembered()
+
+    fun consumeSessionExpiredNotice(ctx: Context): Boolean =
+        SecureSessionManager.get(ctx).consumeExpiredNotice()
 
     fun isDemoMode(ctx: Context): Boolean = p(ctx).getBoolean("demo_mode", false)
 
@@ -106,17 +106,29 @@ object AppPrefs {
     }
 
     fun clearSession(ctx: Context) {
-        p(ctx).edit()
-            .remove("jwt_token")
-            .remove("user_id")
-            .remove("user_role")
-            .remove("user_name")
-            .remove("user_username")
-            .remove("user_email")
-            .remove("user_phone")
-            .remove("user_country")
-            .remove("user_clinic_id")
-            .apply()
+        SecureSessionManager.get(ctx).clearSession()
+        purgeLegacyPlaintextSession(ctx)
+        LocalCache.clearAll(ctx)
+    }
+
+    /** Ensures no legacy unencrypted JWT or user fields remain in ordinary SharedPreferences. */
+    fun purgeLegacyPlaintextSession(ctx: Context) {
+        val sp = p(ctx)
+        if (sp.contains("jwt_token") || sp.contains("user_id")) {
+            sp.edit()
+                .remove("jwt_token")
+                .remove("user_id")
+                .remove("user_role")
+                .remove("user_name")
+                .remove("user_username")
+                .remove("user_email")
+                .remove("user_phone")
+                .remove("user_phone_verified")
+                .remove("user_country")
+                .remove("user_lang")
+                .remove("user_clinic_id")
+                .apply()
+        }
     }
 
     fun selectedCountryCode(ctx: Context): String =

@@ -51,7 +51,7 @@ class PlaceAdapter(
             ctx.getColor(
                 when {
                     c.acceptingWalkInsCount > 0 -> R.color.status_green
-                    c.clinicStatus == ClinicStatus.OPEN -> R.color.navy
+                    c.clinicStatus == ClinicStatus.OPEN -> R.color.heading_text
                     else -> R.color.text_muted
                 }
             )

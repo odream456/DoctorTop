@@ -225,7 +225,7 @@ class InnovationCenterActivity : AppCompatActivity() {
             text = title
             textSize = 16f
             setTypeface(null, android.graphics.Typeface.BOLD)
-            setTextColor(ContextCompat.getColor(this@InnovationCenterActivity, R.color.navy))
+            setTextColor(ContextCompat.getColor(this@InnovationCenterActivity, R.color.heading_text))
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
 

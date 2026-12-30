@@ -776,4 +776,9 @@
     <string name="demo_fu_item_3">Записаться на контрольный визит при необходимости (Демо)</string>
     <string name="demo_fu_reminder_off">Локальное демо-напоминание выкл.</string>
     <string name="demo_fu_reminder_on">Локальное демо-напоминание вкл. (офлайн)</string>
+
+    <!-- DoctorTop 5.1.2: Secure Remember Me & Session Persistence -->
+    <string name="remember_me_label">Запомнить меня на этом устройстве</string>
+    <string name="remember_me_hint">Оставаться в системе на этом устройстве. Включайте только на личном телефоне.</string>
+    <string name="session_expired_notice">Срок действия сохранённой сессии истёк. Пожалуйста, войдите снова.</string>
 </resources>

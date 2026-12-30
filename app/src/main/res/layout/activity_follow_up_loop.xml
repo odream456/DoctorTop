@@ -62,7 +62,7 @@
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_card"
                 android:padding="14dp"
-                android:textColor="@color/navy"
+                android:textColor="@color/heading_text"
                 android:textSize="14sp" />
 
             <!-- Administrative & Paperwork Status (Zero fabricated lab values) -->
@@ -78,7 +78,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/followup_admin_title"
-                    android:textColor="@color/navy"
+                    android:textColor="@color/heading_text"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
@@ -112,7 +112,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/followup_checklist_title"
-                    android:textColor="@color/navy"
+                    android:textColor="@color/heading_text"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
@@ -144,7 +144,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/followup_reminder_title"
-                        android:textColor="@color/navy"
+                        android:textColor="@color/heading_text"
                         android:textSize="14sp"
                         android:textStyle="bold" />
 
@@ -176,7 +176,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/followup_private_notes_title"
-                    android:textColor="@color/navy"
+                    android:textColor="@color/heading_text"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
@@ -197,7 +197,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
                     android:text="@string/followup_questions_title"
-                    android:textColor="@color/navy"
+                    android:textColor="@color/heading_text"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -250,7 +250,7 @@
                 android:layout_marginTop="14dp"
                 android:layout_marginBottom="6dp"
                 android:text="@string/followup_timeline_title"
-                android:textColor="@color/navy"
+                android:textColor="@color/heading_text"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
