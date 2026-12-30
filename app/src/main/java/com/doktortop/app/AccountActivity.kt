@@ -8,8 +8,11 @@ import androidx.appcompat.app.AppCompatActivity
 import com.doktortop.app.data.ApiClient
 import com.doktortop.app.data.ApiResult
 import com.doktortop.app.data.AppPrefs
+import com.doktortop.app.demo.DemoEntryOrigin
+import com.doktortop.app.demo.DemoModeManager
 import com.doktortop.app.util.Geo
 import com.doktortop.app.util.LocationHelper
+import com.doktortop.app.util.NavHelper
 import com.doktortop.app.util.UiHelper
 import com.doktortop.app.util.UserLocation
 import com.google.android.material.button.MaterialButton
@@ -36,6 +39,7 @@ class AccountActivity : AppCompatActivity() {
             return
         }
         setContentView(R.layout.activity_account)
+        NavHelper.bind(this, NavHelper.Tab.PROFILE)
 
         findViewById<TextView>(R.id.tvBack).setOnClickListener { finish() }
         findViewById<TextView>(R.id.tvProfileName).text = me.fullName
@@ -66,6 +70,10 @@ class AccountActivity : AppCompatActivity() {
             else permissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
         }
 
+        findViewById<MaterialButton>(R.id.btnAccountInnovationDemo).setOnClickListener {
+            DemoModeManager.enterDemoMode(this, DemoEntryOrigin.ACCOUNT)
+            startActivity(android.content.Intent(this, InnovationCenterActivity::class.java))
+        }
         findViewById<MaterialButton>(R.id.btnServer).setOnClickListener { UiHelper.showServerDialog(this) }
         findViewById<MaterialButton>(R.id.btnLanguage).setOnClickListener { UiHelper.showLanguageDialog(this) }
         findViewById<MaterialButton>(R.id.btnTheme).setOnClickListener { UiHelper.showThemeDialog(this) }

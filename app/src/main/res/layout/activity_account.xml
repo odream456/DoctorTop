@@ -162,11 +162,21 @@
             </LinearLayout>
 
             <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAccountInnovationDemo"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:layout_marginTop="12dp"
+                android:text="@string/btn_account_demo_mode"
+                android:textAllCaps="false"
+                app:backgroundTint="@color/navy"
+                app:cornerRadius="12dp" />
+
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnServer"
                 style="?attr/materialButtonOutlinedStyle"
                 android:layout_width="match_parent"
                 android:layout_height="54dp"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="8dp"
                 android:text="@string/server_title"
                 android:textAllCaps="false"
                 app:cornerRadius="12dp" />
@@ -204,4 +214,6 @@
                 app:strokeColor="@color/danger" />
         </LinearLayout>
     </ScrollView>
+
+    <include layout="@layout/view_bottom_nav" />
 </LinearLayout>

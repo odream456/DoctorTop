@@ -102,6 +102,41 @@ object UiHelper {
         }
     )
 
+    fun pulseFreshnessLabel(ctx: Context, pulse: com.doktortop.app.data.ClinicPulse): String = when (pulse.freshness) {
+        Freshness.FRESH -> ctx.getString(R.string.pulse_fresh, pulse.minutesSinceUpdate ?: 0)
+        Freshness.STALE -> ctx.getString(R.string.pulse_stale, pulse.minutesSinceUpdate ?: pulse.freshWindowMinutes)
+        Freshness.OFFLINE -> ctx.getString(R.string.pulse_offline)
+        Freshness.UNKNOWN -> ctx.getString(R.string.pulse_unknown_time)
+    }
+
+    fun pulseSummaryLines(ctx: Context, pulse: com.doktortop.app.data.ClinicPulse): String {
+        val cStatus = when (pulse.clinicStatus) {
+            "OPEN" -> ctx.getString(R.string.pulse_open)
+            "CLOSED" -> ctx.getString(R.string.pulse_closed)
+            else -> ctx.getString(R.string.pulse_unknown)
+        }
+        val dStatus = when (pulse.doctorStatus) {
+            "AVAILABLE" -> ctx.getString(R.string.pulse_available, pulse.availableDoctorsCount)
+            "UNAVAILABLE" -> ctx.getString(R.string.pulse_unavailable)
+            else -> ctx.getString(R.string.pulse_unknown)
+        }
+        val wStatus = when (pulse.walkInStatus) {
+            "ACCEPTING" -> ctx.getString(R.string.pulse_accepting)
+            "NOT_ACCEPTING" -> ctx.getString(R.string.pulse_not_accepting)
+            else -> ctx.getString(R.string.pulse_unknown)
+        }
+        val wait = if (pulse.waitEstimateMinutes != null) {
+            ctx.getString(R.string.wait_time_minutes, pulse.waitEstimateMinutes)
+        } else {
+            ctx.getString(R.string.wait_time_unavailable)
+        }
+        return "${ctx.getString(R.string.pulse_clinic_label)}: $cStatus  ·  " +
+            "${ctx.getString(R.string.pulse_doctor_label)}: $dStatus\n" +
+            "${ctx.getString(R.string.pulse_walkin_label)}: $wStatus  ·  " +
+            "${ctx.getString(R.string.pulse_wait_label)}: $wait\n" +
+            "${ctx.getString(R.string.pulse_updated_label)}: ${pulseFreshnessLabel(ctx, pulse)}"
+    }
+
     /**
      * Country-configurable emergency access dialog.
      * Uses ONLY verified public emergency numbers for the selected country (never assumes 103 works globally
@@ -236,7 +271,7 @@ object UiHelper {
         box.addView(help)
 
         val input = EditText(activity)
-        input.hint = "https://your-server.example.com or http://10.0.2.2:3000"
+        input.hint = "https://doctortop.onrender.com"
         input.setText(AppPrefs.serverUrl(activity))
         input.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
         box.addView(input)

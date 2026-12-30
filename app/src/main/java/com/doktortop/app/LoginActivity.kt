@@ -13,6 +13,9 @@ import com.doktortop.app.data.AppPrefs
 import com.doktortop.app.data.GeoCatalogStore
 import com.doktortop.app.data.Role
 import com.doktortop.app.data.SessionUser
+import com.doktortop.app.demo.DemoEntryOrigin
+import com.doktortop.app.demo.DemoModeManager
+import com.doktortop.app.demo.DemoNetworkPolicy
 import com.doktortop.app.util.UiHelper
 import com.doktortop.app.util.UserLocation
 import com.google.android.material.button.MaterialButton
@@ -37,6 +40,13 @@ class LoginActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        if (DemoModeManager.isDemoMode(this)) {
+            DemoModeManager.markColdResumeIfActive(this)
+            startActivity(Intent(this, InnovationCenterActivity::class.java))
+            finish()
+            return
+        }
 
         val existing = AppPrefs.currentUser(this)
         if (existing != null) {
@@ -69,6 +79,10 @@ class LoginActivity : AppCompatActivity() {
             }
 
         btnSubmit.setOnClickListener { submit() }
+        findViewById<MaterialButton>(R.id.btnExploreDemo).setOnClickListener {
+            DemoModeManager.enterDemoMode(this, DemoEntryOrigin.LOGIN)
+            startActivity(Intent(this, InnovationCenterActivity::class.java))
+        }
         // Emergency help is NEVER gated by registration, login, or location permissions
         btnEmergencyLogin.text = UiHelper.emergencyButtonLabel(this)
         btnEmergencyLogin.setOnClickListener { UiHelper.openEmergencyDialog(this) }
@@ -82,6 +96,7 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun refreshServerBanner() {
+        if (!DemoNetworkPolicy.isRemoteAllowed()) return
         GeoCatalogStore.refreshAsync(this) { cat ->
             if (isFinishing || isDestroyed) return@refreshAsync
             UserLocation.loadSavedLocation(this)

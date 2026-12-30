@@ -24,13 +24,15 @@ fun resolveSetting(key: String): String? =
         ?: System.getenv(key)?.takeIf { it.isNotBlank() }
         ?: signingProps.getProperty(key)?.takeIf { it.isNotBlank() }
 
+val productionApiUrl = "https://doctortop.onrender.com"
+
 val debugApiUrl = resolveSetting("DOCTORTOP_DEBUG_API_URL")
     ?: resolveSetting("DOCTORTOP_API_URL")
-    ?: "http://10.0.2.2:3000"
+    ?: productionApiUrl
 
-// Release builds NEVER default to localhost/10.0.2.2 — pass -PDOCTORTOP_API_URL=https://... for your deployed backend
+// Release builds NEVER default to localhost/10.0.2.2 — default to deployed HTTPS production backend
 val releaseApiUrl = resolveSetting("DOCTORTOP_API_URL")
-    ?: "https://doctortop-api.onrender.com"
+    ?: productionApiUrl
 
 val keystorePath = resolveSetting("DOCTORTOP_KEYSTORE_PATH")
 val keystorePassword = resolveSetting("DOCTORTOP_KEYSTORE_PASSWORD")
@@ -49,8 +51,8 @@ android {
         applicationId = "com.doktortop.app"
         minSdk = 24
         targetSdk = 34
-        versionCode = 3
-        versionName = "3.1.0"
+        versionCode = 7
+        versionName = "5.1.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -114,6 +116,11 @@ dependencies {
     implementation("androidx.coordinatorlayout:coordinatorlayout:1.2.0")
     implementation("org.osmdroid:osmdroid-android:6.1.18")
     implementation("com.google.zxing:core:3.5.3")
+    implementation("androidx.camera:camera-core:1.3.4")
+    implementation("androidx.camera:camera-camera2:1.3.4")
+    implementation("androidx.camera:camera-lifecycle:1.3.4")
+    implementation("androidx.camera:camera-view:1.3.4")
 
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
 }

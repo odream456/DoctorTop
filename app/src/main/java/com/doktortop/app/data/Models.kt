@@ -166,6 +166,33 @@ data class DoctorCredential(
     val expiresAt: Long?
 )
 
+data class ClinicPulse(
+    val clinicStatus: String,
+    val doctorStatus: String,
+    val walkInStatus: String,
+    val availableDoctorsCount: Int = 0,
+    val acceptingWalkInsCount: Int = 0,
+    val totalDoctorsCount: Int = 0,
+    val waitEstimateMinutes: Int? = null,
+    val nextAvailableWindowStart: Long? = null,
+    val nextAvailableWindowEnd: Long? = null,
+    val freshness: Freshness = Freshness.UNKNOWN,
+    val freshWindowMinutes: Int = 15,
+    val lastUpdatedAt: Long? = null,
+    val minutesSinceUpdate: Int? = null,
+    val source: String = "UNCONFIRMED",
+    val verifiedClinic: Boolean = false
+)
+
+data class ClinicOperationalUpdate(
+    val id: String,
+    val entityType: String,
+    val doctorId: String?,
+    val updateSource: String,
+    val summary: String,
+    val timestamp: Long
+)
+
 data class Clinic(
     val id: String,
     val name: String,
@@ -191,7 +218,11 @@ data class Clinic(
     val verifiedOnSiteCount: Int = 0,
     val acceptingWalkInsCount: Int = 0,
     val distanceKm: Double? = null,
-    val qrVerification: QrVerification? = null
+    val qrVerification: QrVerification? = null,
+    val description: String = "",
+    val specialties: List<String> = emptyList(),
+    val clinicPulse: ClinicPulse? = null,
+    val isSaved: Boolean = false
 ) {
     fun locationSummary(): String = listOfNotNull(
         district?.takeIf { it.isNotBlank() },
@@ -199,7 +230,155 @@ data class Clinic(
         regionName?.takeIf { it.isNotBlank() && !it.equals(city, ignoreCase = true) },
         countryCode
     ).joinToString(", ")
+
+    fun effectivePulse(): ClinicPulse = clinicPulse ?: ClinicPulse(
+        clinicStatus = when (clinicStatus) {
+            ClinicStatus.OPEN -> "OPEN"
+            ClinicStatus.CLOSED, ClinicStatus.TEMPORARILY_CLOSED -> "CLOSED"
+            ClinicStatus.UNCONFIRMED -> "UNKNOWN"
+        },
+        doctorStatus = if (clinicStatus == ClinicStatus.OPEN && verifiedOnSiteCount > 0) "AVAILABLE" else if (totalDoctors > 0) "UNAVAILABLE" else "UNKNOWN",
+        walkInStatus = if (clinicStatus == ClinicStatus.OPEN && acceptingWalkInsCount > 0) "ACCEPTING" else if (totalDoctors > 0) "NOT_ACCEPTING" else "UNKNOWN",
+        availableDoctorsCount = verifiedOnSiteCount,
+        acceptingWalkInsCount = acceptingWalkInsCount,
+        totalDoctorsCount = totalDoctors,
+        waitEstimateMinutes = if (queueWaitAvailable) queueWaitMinutes else null,
+        freshness = Freshness.UNKNOWN,
+        verifiedClinic = verifiedStatus == "VERIFIED"
+    )
 }
+
+data class ClinicDetailData(
+    val clinic: Clinic,
+    val doctors: List<DoctorProfile>,
+    val operationalUpdates: List<ClinicOperationalUpdate> = emptyList()
+)
+
+data class AppNotification(
+    val id: String,
+    val type: String,
+    val title: String,
+    val body: String,
+    val entityType: String?,
+    val entityId: String?,
+    val read: Boolean,
+    val readAt: Long?,
+    val createdAt: Long
+)
+
+data class NotificationsResponse(
+    val unreadCount: Int,
+    val notifications: List<AppNotification>
+)
+
+data class PassVerificationResult(
+    val verificationStatus: String,
+    val valid: Boolean,
+    val message: String,
+    val visit: VisitRequest?
+)
+
+data class ClinicFilter(
+    var query: String = "",
+    var countryCode: String = "",
+    var specialty: String = "",
+    var openNow: Boolean = false,
+    var availableDoctors: Boolean = false,
+    var acceptingWalkIns: Boolean = false,
+    var verifiedOnly: Boolean = false,
+    var maxDistanceKm: Double? = null
+)
+
+data class AppointmentSlot(
+    val id: String,
+    val doctorId: String,
+    val clinicId: String,
+    val startTime: Long,
+    val endTime: Long,
+    val capacity: Int,
+    val bookedCount: Int,
+    val remainingCapacity: Int,
+    val status: String
+)
+
+data class QueueTicket(
+    val id: String,
+    val clinicId: String,
+    val clinicName: String,
+    val doctorId: String?,
+    val doctorName: String,
+    val visitRequestId: String,
+    val confirmationRef: String,
+    val ticketNumber: String,
+    val queueDate: String,
+    val status: String,
+    val positionOrder: Int,
+    val peopleAhead: Int = 0,
+    val approximatePosition: Int = 1,
+    val currentCalledTicket: String? = null,
+    val estimatedWaitMinutes: Int? = null,
+    val queuePaused: Boolean = false,
+    val patientName: String = "",
+    val updatedAt: Long = 0L
+)
+
+data class ClinicQueueData(
+    val clinicId: String,
+    val clinicName: String,
+    val queueDate: String,
+    val queuePaused: Boolean,
+    val avgObservedWaitMinutes: Int?,
+    val waitingCount: Int,
+    val calledCount: Int,
+    val inServiceCount: Int,
+    val completedCount: Int,
+    val entries: List<QueueTicket>
+)
+
+data class PrepChecklistItem(
+    val id: String,
+    val label: String,
+    var done: Boolean
+)
+
+data class TimelineEvent(
+    val id: String,
+    val eventType: String,
+    val timestamp: Long
+)
+
+data class VisitPreparation(
+    val visitRequestId: String,
+    val requiredDocuments: List<String>,
+    val checklist: List<PrepChecklistItem>,
+    val questionsText: String,
+    val personalNotes: String,
+    val shareQuestionsWithClinic: Boolean,
+    val updatedAt: Long?,
+    val timeline: List<TimelineEvent>
+)
+
+data class NavigatorRecommendation(
+    val clinic: Clinic,
+    val matchingDoctorsCount: Int,
+    val openSlotsCount: Int,
+    val matchScore: Int,
+    val matchReasons: List<String>
+)
+
+data class ClinicComparisonItem(
+    val clinic: Clinic,
+    val specialties: List<String>,
+    val doctorsCount: Int,
+    val verifiedOnSiteDoctorsCount: Int,
+    val languages: List<String>,
+    val openSlotsCount: Int,
+    val verifiedFeeRangeLabel: String?,
+    val accessibility: List<String>,
+    val contactPhone: String?,
+    val feedbackAverage: Double?,
+    val feedbackCount: Int
+)
 
 data class Availability(
     val clinicStatus: ClinicStatus,
@@ -297,7 +476,9 @@ data class VisitRequest(
     val updatedAt: Long,
     val queueWaitAvailable: Boolean,
     val queueWaitMinutes: Int?,
-    val visitPassQrPayload: String?
+    val visitPassQrPayload: String?,
+    val patientNote: String = "",
+    val lifecycleStatus: String = ""
 )
 
 data class VerificationEventItem(

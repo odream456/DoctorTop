@@ -96,7 +96,20 @@ class AdminActivity : AppCompatActivity() {
 
         findViewById<MaterialButton>(R.id.btnToggleClinicStatus).setOnClickListener {
             val clinic = dashboard?.clinics?.firstOrNull() ?: return@setOnClickListener
-            showClinicStatusDialog(clinic)
+            showClinicPulseDialog(clinic)
+        }
+
+        findViewById<MaterialButton>(R.id.btnScanPassQr).setOnClickListener {
+            startActivity(Intent(this, QrScannerActivity::class.java))
+        }
+
+        findViewById<MaterialButton>(R.id.btnVerifyPass).setOnClickListener {
+            showVerifyPassDialog()
+        }
+
+        findViewById<MaterialButton>(R.id.btnManageLiveQueue).setOnClickListener {
+            val clinic = dashboard?.clinics?.firstOrNull() ?: return@setOnClickListener
+            showClinicQueueDialog(clinic)
         }
 
         stream = RealtimeStream(this, onEvent = { loadDashboard() })
@@ -216,17 +229,84 @@ class AdminActivity : AppCompatActivity() {
         }
     }
 
-    private fun showClinicStatusDialog(clinic: Clinic) {
+    private fun showClinicPulseDialog(clinic: Clinic) {
         val statuses = arrayOf("OPEN", "TEMPORARILY_CLOSED", "CLOSED", "UNCONFIRMED")
-        val cur = statuses.indexOf(clinic.clinicStatus.name).coerceAtLeast(0)
+        var selectedIdx = statuses.indexOf(clinic.clinicStatus.name).coerceAtLeast(0)
+
+        val pad = UiHelper.dp(this, 18)
+        val box = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding(pad, UiHelper.dp(this@AdminActivity, 8), pad, 0)
+        }
+        val waitInput = android.widget.EditText(this).apply {
+            hint = getString(R.string.pulse_wait_input_hint)
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            clinic.queueWaitMinutes?.let { setText(it.toString()) }
+        }
+        box.addView(waitInput)
+
         AlertDialog.Builder(this)
-            .setTitle(R.string.change_clinic_status)
-            .setSingleChoiceItems(statuses, cur) { dialog, which ->
-                dialog.dismiss()
-                ApiClient.adminUpdateClinicStatus(this, clinic.id, statuses[which], clinic.queueWaitMinutes) { res ->
+            .setTitle(R.string.btn_update_pulse)
+            .setSingleChoiceItems(statuses, selectedIdx) { _, which -> selectedIdx = which }
+            .setView(box)
+            .setPositiveButton(R.string.save) { _, _ ->
+                val waitMins = waitInput.text.toString().trim().toIntOrNull()
+                ApiClient.adminUpdateClinicPulse(this, clinic.id, statuses[selectedIdx], waitMins) { res ->
                     when (res) {
                         is ApiResult.Ok -> loadDashboard()
                         is ApiResult.Err -> UiHelper.toastText(this, res.message)
+                    }
+                }
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun showVerifyPassDialog() {
+        val pad = UiHelper.dp(this, 18)
+        val box = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding(pad, UiHelper.dp(this@AdminActivity, 8), pad, 0)
+        }
+        val input = android.widget.EditText(this).apply {
+            hint = getString(R.string.verify_pass_hint)
+            inputType = android.text.InputType.TYPE_CLASS_TEXT
+        }
+        box.addView(input)
+
+        AlertDialog.Builder(this)
+            .setTitle(R.string.verify_pass_title)
+            .setView(box)
+            .setPositiveButton(R.string.btn_check_in_now) { _, _ ->
+                val token = input.text.toString().trim()
+                if (token.isNotBlank()) {
+                    ApiClient.checkInVisitPass(this, token) { res ->
+                        when (res) {
+                            is ApiResult.Ok -> {
+                                UiHelper.toastText(this, "${res.data.verificationStatus}: ${res.data.message}")
+                                loadDashboard()
+                            }
+                            is ApiResult.Err -> UiHelper.toastText(this, "${res.code}: ${res.message}")
+                        }
+                    }
+                }
+            }
+            .setNeutralButton(R.string.btn_verify_only) { _, _ ->
+                val token = input.text.toString().trim()
+                if (token.isNotBlank()) {
+                    ApiClient.verifyVisitPass(this, token) { res ->
+                        when (res) {
+                            is ApiResult.Ok -> {
+                                val v = res.data.visit
+                                val extra = if (v != null) "\n${v.confirmationRef} · ${v.patientName} · ${v.doctorName}" else ""
+                                AlertDialog.Builder(this)
+                                    .setTitle(res.data.verificationStatus)
+                                    .setMessage("${res.data.message}$extra")
+                                    .setPositiveButton(R.string.save, null)
+                                    .show()
+                            }
+                            is ApiResult.Err -> UiHelper.toastText(this, "${res.code}: ${res.message}")
+                        }
                     }
                 }
             }
@@ -257,6 +337,55 @@ class AdminActivity : AppCompatActivity() {
             when (res) {
                 is ApiResult.Ok -> loadDashboard()
                 is ApiResult.Err -> UiHelper.toastText(this, res.message)
+            }
+        }
+    }
+
+    private fun showClinicQueueDialog(clinic: Clinic) {
+        ApiClient.getClinicQueue(this, clinic.id) { res ->
+            if (isFinishing || isDestroyed) return@getClinicQueue
+            when (res) {
+                is ApiResult.Ok -> {
+                    val q = res.data
+                    val summary = buildString {
+                        append("${q.clinicName} (${q.queueDate})\n")
+                        append("Waiting: ${q.waitingCount} · Called: ${q.calledCount} · In Service: ${q.inServiceCount} · Completed: ${q.completedCount}\n")
+                        if (q.queuePaused) append("${getString(R.string.queue_paused_notice)}\n")
+                        append("\n")
+                        if (q.entries.isEmpty()) {
+                            append(getString(R.string.list_empty))
+                        } else {
+                            for (e in q.entries.take(10)) {
+                                append("• ${e.ticketNumber} [${e.status}] ${e.patientName}\n")
+                            }
+                        }
+                    }
+                    AlertDialog.Builder(this)
+                        .setTitle(R.string.live_queue_title)
+                        .setMessage(summary)
+                        .setPositiveButton(R.string.btn_call_next) { _, _ ->
+                            ApiClient.callNextInQueue(this, clinic.id) { cRes ->
+                                when (cRes) {
+                                    is ApiResult.Ok -> {
+                                        UiHelper.toastText(this, "Called ${cRes.data.ticketNumber}")
+                                        showClinicQueueDialog(clinic)
+                                    }
+                                    is ApiResult.Err -> UiHelper.toastText(this, cRes.message)
+                                }
+                            }
+                        }
+                        .setNeutralButton(if (q.queuePaused) R.string.btn_resume_queue else R.string.btn_pause_queue) { _, _ ->
+                            ApiClient.setClinicQueuePaused(this, clinic.id, !q.queuePaused) {
+                                showClinicQueueDialog(clinic)
+                            }
+                        }
+                        .setNegativeButton(R.string.cancel, null)
+                        .show()
+                }
+                is ApiResult.Err -> {
+                    val msg = if (res.httpStatus == 404) getString(R.string.backend_upgrade_required) else res.message
+                    UiHelper.toastText(this, msg)
+                }
             }
         }
     }

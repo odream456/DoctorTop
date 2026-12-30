@@ -31,8 +31,11 @@ object AppPrefs {
     }
 
     fun serverUrl(ctx: Context): String {
-        val saved = p(ctx).getString("server_url", null)
-        return if (saved.isNullOrBlank()) BuildConfig.DEFAULT_API_URL else saved
+        val saved = p(ctx).getString("server_url", null)?.trim()?.trimEnd('/')
+        if (saved.isNullOrBlank() || saved == "https://doctortop-api.onrender.com") {
+            return BuildConfig.DEFAULT_API_URL
+        }
+        return saved
     }
 
     fun setServerUrl(ctx: Context, raw: String) {
@@ -86,6 +89,20 @@ object AppPrefs {
 
     fun setDemoMode(ctx: Context, demo: Boolean) {
         p(ctx).edit().putBoolean("demo_mode", demo).apply()
+    }
+
+    fun saveServerCapabilities(ctx: Context, version: String, caps: Set<String>) {
+        p(ctx).edit()
+            .putString("server_version", version)
+            .putStringSet("server_caps", caps)
+            .apply()
+    }
+
+    fun serverVersion(ctx: Context): String = p(ctx).getString("server_version", "") ?: ""
+
+    fun supportsCapability(ctx: Context, capability: String): Boolean {
+        val caps = p(ctx).getStringSet("server_caps", null) ?: return true
+        return caps.contains(capability)
     }
 
     fun clearSession(ctx: Context) {

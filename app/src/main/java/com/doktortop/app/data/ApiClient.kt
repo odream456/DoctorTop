@@ -3,6 +3,8 @@ package com.doktortop.app.data
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import com.doktortop.app.demo.DemoNetworkBlockedException
+import com.doktortop.app.demo.DemoNetworkPolicy
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
@@ -10,6 +12,42 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 import java.util.concurrent.Executors
+
+data class HttpTransportResponse(val statusCode: Int, val body: String)
+
+/**
+ * Injectable low-level HTTP transport so automated tests can attach a spy transport
+ * and prove ZERO remote transport invocations occur while Demo Mode is active.
+ */
+interface NetworkTransport {
+    fun execute(url: String, method: String, body: String?, token: String?): HttpTransportResponse
+}
+
+object HttpUrlConnectionTransport : NetworkTransport {
+    override fun execute(url: String, method: String, body: String?, token: String?): HttpTransportResponse {
+        var conn: HttpURLConnection? = null
+        return try {
+            conn = (URL(url).openConnection() as HttpURLConnection).apply {
+                requestMethod = method
+                connectTimeout = 20_000
+                readTimeout = 65_000
+                setRequestProperty("Accept", "application/json")
+                if (!token.isNullOrBlank()) setRequestProperty("Authorization", "Bearer $token")
+                if (body != null) {
+                    doOutput = true
+                    setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                    outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+                }
+            }
+            val status = conn.responseCode
+            val stream = if (status in 200..299) conn.inputStream else conn.errorStream
+            val raw = stream?.bufferedReader()?.use { it.readText() } ?: "{}"
+            HttpTransportResponse(status, raw)
+        } finally {
+            conn?.disconnect()
+        }
+    }
+}
 
 sealed class ApiResult<out T> {
     data class Ok<T>(val data: T) : ApiResult<T>()
@@ -24,7 +62,10 @@ data class AuthResponse(
 
 object ApiClient {
     private val executor = Executors.newFixedThreadPool(4)
-    private val main = Handler(Looper.getMainLooper())
+    private val main: Handler by lazy { Handler(Looper.getMainLooper()) }
+
+    @Volatile
+    var transport: NetworkTransport = HttpUrlConnectionTransport
 
     private fun enc(v: String): String = URLEncoder.encode(v, "UTF-8")
 
@@ -50,7 +91,7 @@ object ApiClient {
         }
     }
 
-    private fun <T> executeSync(
+    internal fun <T> executeSync(
         baseUrl: String,
         method: String,
         path: String,
@@ -58,24 +99,13 @@ object ApiClient {
         token: String?,
         parser: (JSONObject, String) -> T
     ): ApiResult<T> {
-        var conn: HttpURLConnection? = null
+        val fullUrl = "${baseUrl.trimEnd('/')}$path"
         return try {
-            val url = URL("${baseUrl.trimEnd('/')}$path")
-            conn = (url.openConnection() as HttpURLConnection).apply {
-                requestMethod = method
-                connectTimeout = 20_000
-                readTimeout = 65_000
-                setRequestProperty("Accept", "application/json")
-                if (!token.isNullOrBlank()) setRequestProperty("Authorization", "Bearer $token")
-                if (body != null) {
-                    doOutput = true
-                    setRequestProperty("Content-Type", "application/json; charset=utf-8")
-                    outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
-                }
-            }
-            val status = conn.responseCode
-            val stream = if (status in 200..299) conn.inputStream else conn.errorStream
-            val raw = stream?.bufferedReader()?.use { it.readText() } ?: "{}"
+            // Central zero-network enforcement BEFORE touching transport
+            DemoNetworkPolicy.assertRemoteAllowed(fullUrl)
+            val response = transport.execute(fullUrl, method, body?.toString(), token)
+            val status = response.statusCode
+            val raw = response.body
             val json = try { JSONObject(raw) } catch (_: Exception) { JSONObject() }
 
             if (status in 200..299) {
@@ -86,12 +116,12 @@ object ApiClient {
                 val msg = errObj?.optString("message")?.ifBlank { "Request failed ($status)" } ?: "Request failed ($status)"
                 ApiResult.Err(code, msg, status)
             }
+        } catch (e: DemoNetworkBlockedException) {
+            ApiResult.Err("DEMO_NETWORK_BLOCKED", e.message ?: "Remote network blocked in Demo Mode")
         } catch (e: IOException) {
             ApiResult.Err("NETWORK_ERROR", e.message ?: "Cannot reach DoctorTop server")
         } catch (e: Exception) {
             ApiResult.Err("CLIENT_ERROR", e.message ?: "Unexpected error")
-        } finally {
-            conn?.disconnect()
         }
     }
 
@@ -109,6 +139,13 @@ object ApiClient {
         runAsync(ctx, "GET", "/api/health", auth = false, parser = { j, _ ->
             val demo = j.optBoolean("demoMode", false)
             AppPrefs.setDemoMode(ctx, demo)
+            val version = j.optString("version", "")
+            val capsArr = j.optJSONArray("capabilities")
+            val caps = HashSet<String>()
+            if (capsArr != null) {
+                for (i in 0 until capsArr.length()) caps.add(capsArr.optString(i))
+            }
+            AppPrefs.saveServerCapabilities(ctx, version, caps)
             demo
         }, onDone = onDone)
     }
@@ -208,27 +245,383 @@ object ApiClient {
         if (filter.availableNow) qs.add("availableNow=true")
         if (filter.acceptingWalkIns) qs.add("acceptingWalkIns=true")
 
-        runAsync(ctx, "GET", "/api/doctors?${qs.joinToString("&")}", auth = false, parser = { j, _ ->
-            AppPrefs.setDemoMode(ctx, j.optBoolean("demoMode", true))
+        runAsync(ctx, "GET", "/api/doctors?${qs.joinToString("&")}", auth = false, parser = { j, raw ->
+            AppPrefs.setDemoMode(ctx, j.optBoolean("demoMode", false))
+            LocalCache.saveRaw(ctx, "doctors", raw)
             parseList(j.optJSONArray("doctors")) { parseDoctor(it) }
         }, onDone = onDone)
     }
 
     fun getDoctorDetail(ctx: Context, doctorId: String, lat: Double, lng: Double, onDone: (ApiResult<DoctorProfile>) -> Unit) {
         runAsync(ctx, "GET", "/api/doctors/${enc(doctorId)}?lat=$lat&lng=$lng", auth = false, parser = { j, _ ->
-            AppPrefs.setDemoMode(ctx, j.optBoolean("demoMode", true))
+            AppPrefs.setDemoMode(ctx, j.optBoolean("demoMode", false))
             parseDoctor(j.getJSONObject("doctor"))
         }, onDone = onDone)
     }
 
     fun listClinics(ctx: Context, countryCode: String?, lat: Double, lng: Double, onDone: (ApiResult<List<Clinic>>) -> Unit) {
-        val qs = StringBuilder("lat=$lat&lng=$lng")
-        if (!countryCode.isNullOrBlank()) qs.append("&countryCode=").append(enc(countryCode))
-        runAsync(ctx, "GET", "/api/clinics?$qs", auth = true, parser = { j, _ ->
-            AppPrefs.setDemoMode(ctx, j.optBoolean("demoMode", true))
+        listClinicsFiltered(ctx, ClinicFilter(countryCode = countryCode ?: ""), lat, lng, onDone)
+    }
+
+    fun listClinicsFiltered(
+        ctx: Context,
+        filter: ClinicFilter,
+        lat: Double,
+        lng: Double,
+        onDone: (ApiResult<List<Clinic>>) -> Unit
+    ) {
+        val qs = ArrayList<String>()
+        qs.add("lat=$lat")
+        qs.add("lng=$lng")
+        if (filter.countryCode.isNotBlank()) qs.add("countryCode=${enc(filter.countryCode)}")
+        if (filter.query.isNotBlank()) qs.add("q=${enc(filter.query)}")
+        if (filter.specialty.isNotBlank()) qs.add("specialty=${enc(filter.specialty)}")
+        if (filter.openNow) qs.add("openNow=true")
+        if (filter.availableDoctors) qs.add("availableDoctors=true")
+        if (filter.acceptingWalkIns) qs.add("acceptingWalkIns=true")
+        if (filter.verifiedOnly) qs.add("verifiedOnly=true")
+        filter.maxDistanceKm?.let { qs.add("maxDistanceKm=$it") }
+
+        runAsync(ctx, "GET", "/api/clinics?${qs.joinToString("&")}", auth = true, parser = { j, raw ->
+            AppPrefs.setDemoMode(ctx, j.optBoolean("demoMode", false))
+            if (filter.query.isBlank() && !filter.openNow && !filter.availableDoctors && !filter.acceptingWalkIns && !filter.verifiedOnly) {
+                LocalCache.saveRaw(ctx, "clinics", raw)
+            }
             parseList(j.optJSONArray("clinics")) { parseClinic(it) }
         }, onDone = onDone)
     }
+
+    fun getClinicDetail(ctx: Context, clinicId: String, lat: Double, lng: Double, onDone: (ApiResult<ClinicDetailData>) -> Unit) {
+        runAsync(ctx, "GET", "/api/clinics/${enc(clinicId)}?lat=$lat&lng=$lng", auth = true, parser = { j, _ ->
+            AppPrefs.setDemoMode(ctx, j.optBoolean("demoMode", false))
+            ClinicDetailData(
+                clinic = parseClinic(j.getJSONObject("clinic")),
+                doctors = parseList(j.optJSONArray("doctors")) { parseDoctor(it) },
+                operationalUpdates = parseList(j.optJSONArray("operationalUpdates")) { u ->
+                    ClinicOperationalUpdate(
+                        id = u.optString("id"),
+                        entityType = u.optString("entityType", "CLINIC"),
+                        doctorId = if (u.isNull("doctorId")) null else u.optString("doctorId"),
+                        updateSource = u.optString("updateSource", "CLINIC_STAFF"),
+                        summary = u.optJSONObject("changes")?.toString() ?: "",
+                        timestamp = u.optLong("timestamp")
+                    )
+                }
+            )
+        }, onDone = { res ->
+            // Backward compatibility fallback if connected to a 3.1.0 backend without /api/clinics/:id
+            if (res is ApiResult.Err && res.httpStatus == 404) {
+                listClinics(ctx, null, lat, lng) { cRes ->
+                    if (cRes is ApiResult.Ok) {
+                        val found = cRes.data.find { it.id == clinicId }
+                        if (found != null) {
+                            listDoctors(ctx, DoctorFilter(clinicId = clinicId), lat, lng) { dRes ->
+                                val docs = if (dRes is ApiResult.Ok) dRes.data else emptyList()
+                                onDone(ApiResult.Ok(ClinicDetailData(found, docs)))
+                            }
+                        } else {
+                            onDone(res)
+                        }
+                    } else {
+                        onDone(res)
+                    }
+                }
+            } else {
+                onDone(res)
+            }
+        })
+    }
+
+    // ------------------------------------------------------------------ Saved Clinics & Notifications (4.0)
+
+    fun listSavedClinics(ctx: Context, lat: Double, lng: Double, onDone: (ApiResult<List<Clinic>>) -> Unit) {
+        runAsync(ctx, "GET", "/api/saved-clinics?lat=$lat&lng=$lng", auth = true, parser = { j, _ ->
+            parseList(j.optJSONArray("clinics")) { parseClinic(it) }
+        }, onDone = onDone)
+    }
+
+    fun saveClinic(ctx: Context, clinicId: String, onDone: (ApiResult<Boolean>) -> Unit) {
+        runAsync(ctx, "POST", "/api/saved-clinics/${enc(clinicId)}", auth = true, parser = { j, _ ->
+            j.optBoolean("saved", true)
+        }, onDone = onDone)
+    }
+
+    fun unsaveClinic(ctx: Context, clinicId: String, onDone: (ApiResult<Boolean>) -> Unit) {
+        runAsync(ctx, "DELETE", "/api/saved-clinics/${enc(clinicId)}", auth = true, parser = { _, _ ->
+            false
+        }, onDone = onDone)
+    }
+
+    fun listNotifications(ctx: Context, onDone: (ApiResult<NotificationsResponse>) -> Unit) {
+        runAsync(ctx, "GET", "/api/notifications", auth = true, parser = { j, _ ->
+            NotificationsResponse(
+                unreadCount = j.optInt("unreadCount"),
+                notifications = parseList(j.optJSONArray("notifications")) { n ->
+                    AppNotification(
+                        id = n.optString("id"),
+                        type = n.optString("type"),
+                        title = n.optString("title"),
+                        body = n.optString("body"),
+                        entityType = if (n.isNull("entityType")) null else n.optString("entityType"),
+                        entityId = if (n.isNull("entityId")) null else n.optString("entityId"),
+                        read = n.optBoolean("read"),
+                        readAt = if (n.isNull("readAt")) null else n.optLong("readAt"),
+                        createdAt = n.optLong("createdAt")
+                    )
+                }
+            )
+        }, onDone = onDone)
+    }
+
+    fun markNotificationRead(ctx: Context, notificationId: String, onDone: (ApiResult<Boolean>) -> Unit) {
+        runAsync(ctx, "POST", "/api/notifications/${enc(notificationId)}/read", auth = true, parser = { _, _ ->
+            true
+        }, onDone = onDone)
+    }
+
+    fun markAllNotificationsRead(ctx: Context, onDone: (ApiResult<Boolean>) -> Unit) {
+        runAsync(ctx, "POST", "/api/notifications/read-all", auth = true, parser = { _, _ ->
+            true
+        }, onDone = onDone)
+    }
+
+    // ------------------------------------------------------------------ Digital Visit Pass Verification & Check-In (4.0)
+
+    fun verifyVisitPass(ctx: Context, passTokenOrRef: String, onDone: (ApiResult<PassVerificationResult>) -> Unit) {
+        val body = JSONObject().put("passToken", passTokenOrRef.trim())
+        runAsync(ctx, "POST", "/api/visit-passes/verify", body = body, auth = true, parser = { j, _ ->
+            PassVerificationResult(
+                verificationStatus = j.optString("verificationStatus", "INVALID"),
+                valid = j.optBoolean("valid", false),
+                message = j.optString("message", ""),
+                visit = j.optJSONObject("visit")?.let { parseVisit(it) }
+            )
+        }, onDone = onDone)
+    }
+
+    fun checkInVisitPass(ctx: Context, passTokenOrRef: String, onDone: (ApiResult<PassVerificationResult>) -> Unit) {
+        val body = JSONObject().put("passToken", passTokenOrRef.trim())
+        runAsync(ctx, "POST", "/api/visit-passes/check-in", body = body, auth = true, parser = { j, _ ->
+            PassVerificationResult(
+                verificationStatus = j.optString("verificationStatus", "CHECKED_IN"),
+                valid = j.optBoolean("valid", true),
+                message = j.optString("message", ""),
+                visit = j.optJSONObject("visit")?.let { parseVisit(it) }
+            )
+        }, onDone = onDone)
+    }
+
+    fun adminUpdateClinicPulse(
+        ctx: Context,
+        clinicId: String,
+        clinicStatus: String,
+        queueWaitMinutes: Int?,
+        description: String? = null,
+        onDone: (ApiResult<Clinic>) -> Unit
+    ) {
+        val body = JSONObject().put("clinicStatus", clinicStatus)
+        if (queueWaitMinutes == null) body.put("queueWaitMinutes", JSONObject.NULL) else body.put("queueWaitMinutes", queueWaitMinutes)
+        if (description != null) body.put("description", description)
+        runAsync(ctx, "PATCH", "/api/admin/clinics/${enc(clinicId)}/pulse", body = body, auth = true, parser = { j, _ ->
+            parseClinic(j.getJSONObject("clinic"))
+        }, onDone = { res ->
+            if (res is ApiResult.Err && res.httpStatus == 404) {
+                adminUpdateClinicStatus(ctx, clinicId, clinicStatus, queueWaitMinutes, onDone)
+            } else {
+                onDone(res)
+            }
+        })
+    }
+
+    // ------------------------------------------------------------------ DoctorTop 5.0: Navigator, Compare, Slots, Live Queue, Prep & Feedback
+
+    fun recommendClinics(
+        ctx: Context,
+        specialty: String,
+        language: String,
+        openNow: Boolean,
+        walkInsOnly: Boolean,
+        countryCode: String,
+        lat: Double,
+        lng: Double,
+        onDone: (ApiResult<List<NavigatorRecommendation>>) -> Unit
+    ) {
+        val body = JSONObject()
+            .put("specialty", specialty)
+            .put("language", language)
+            .put("openNow", openNow)
+            .put("walkInsOnly", walkInsOnly)
+            .put("countryCode", countryCode)
+            .put("lat", lat)
+            .put("lng", lng)
+        runAsync(ctx, "POST", "/api/navigator/recommend", body = body, auth = false, parser = { j, _ ->
+            parseList(j.optJSONArray("recommendations")) { o ->
+                NavigatorRecommendation(
+                    clinic = parseClinic(o.getJSONObject("clinic")),
+                    matchingDoctorsCount = o.optInt("matchingDoctorsCount"),
+                    openSlotsCount = o.optInt("openSlotsCount"),
+                    matchScore = o.optInt("matchScore"),
+                    matchReasons = parseStringList(o.optJSONArray("matchReasons"))
+                )
+            }
+        }, onDone = onDone)
+    }
+
+    fun compareClinics(ctx: Context, clinicIds: List<String>, lat: Double, lng: Double, onDone: (ApiResult<List<ClinicComparisonItem>>) -> Unit) {
+        val idsParam = enc(clinicIds.take(3).joinToString(","))
+        runAsync(ctx, "GET", "/api/clinics/compare?ids=$idsParam&lat=$lat&lng=$lng", auth = true, parser = { j, _ ->
+            parseList(j.optJSONArray("clinics")) { o ->
+                val feeObj = o.optJSONObject("verifiedFeeRange")
+                val feeLabel = feeObj?.let {
+                    val min = it.optString("minDecimal")
+                    val max = it.optString("maxDecimal")
+                    val cur = it.optString("currencyCode")
+                    if (min == max) "$min $cur" else "$min – $max $cur"
+                }
+                val fb = o.optJSONObject("feedbackSummary")
+                ClinicComparisonItem(
+                    clinic = parseClinic(o.getJSONObject("clinic")),
+                    specialties = parseStringList(o.optJSONArray("specialties")),
+                    doctorsCount = o.optInt("doctorsCount"),
+                    verifiedOnSiteDoctorsCount = o.optInt("verifiedOnSiteDoctorsCount"),
+                    languages = parseStringList(o.optJSONArray("languages")),
+                    openSlotsCount = o.optInt("openSlotsCount"),
+                    verifiedFeeRangeLabel = feeLabel,
+                    accessibility = parseStringList(o.optJSONArray("accessibility")),
+                    contactPhone = if (o.isNull("contactPhone")) null else o.optString("contactPhone"),
+                    feedbackAverage = if (fb == null || fb.isNull("averageStars")) null else fb.optDouble("averageStars"),
+                    feedbackCount = fb?.optInt("count") ?: 0
+                )
+            }
+        }, onDone = onDone)
+    }
+
+    fun getMyQueue(ctx: Context, onDone: (ApiResult<QueueTicket?>) -> Unit) {
+        runAsync(ctx, "GET", "/api/queue/my", auth = true, parser = { j, _ ->
+            val t = j.optJSONObject("ticket")
+            if (t == null) null else parseQueueTicket(t)
+        }, onDone = onDone)
+    }
+
+    fun getClinicQueue(ctx: Context, clinicId: String, onDone: (ApiResult<ClinicQueueData>) -> Unit) {
+        runAsync(ctx, "GET", "/api/admin/clinics/${enc(clinicId)}/queue", auth = true, parser = { j, _ ->
+            val st = j.optJSONObject("stats")
+            ClinicQueueData(
+                clinicId = j.optString("clinicId"),
+                clinicName = j.optString("clinicName"),
+                queueDate = j.optString("queueDate"),
+                queuePaused = j.optBoolean("queuePaused"),
+                avgObservedWaitMinutes = if (j.isNull("avgObservedWaitMinutes")) null else j.optInt("avgObservedWaitMinutes"),
+                waitingCount = st?.optInt("waiting") ?: 0,
+                calledCount = st?.optInt("called") ?: 0,
+                inServiceCount = st?.optInt("inService") ?: 0,
+                completedCount = st?.optInt("completed") ?: 0,
+                entries = parseList(j.optJSONArray("entries")) { parseQueueTicket(it) }
+            )
+        }, onDone = onDone)
+    }
+
+    fun callNextInQueue(ctx: Context, clinicId: String, onDone: (ApiResult<QueueTicket>) -> Unit) {
+        runAsync(ctx, "POST", "/api/admin/clinics/${enc(clinicId)}/queue/call-next", auth = true, parser = { j, _ ->
+            parseQueueTicket(j.getJSONObject("entry"))
+        }, onDone = onDone)
+    }
+
+    fun transitionQueueEntry(ctx: Context, entryId: String, action: String, onDone: (ApiResult<QueueTicket>) -> Unit) {
+        val body = JSONObject().put("action", action)
+        runAsync(ctx, "POST", "/api/admin/queue/${enc(entryId)}/transition", body = body, auth = true, parser = { j, _ ->
+            parseQueueTicket(j.getJSONObject("entry"))
+        }, onDone = onDone)
+    }
+
+    fun setClinicQueuePaused(ctx: Context, clinicId: String, paused: Boolean, onDone: (ApiResult<Boolean>) -> Unit) {
+        val body = JSONObject().put("paused", paused)
+        runAsync(ctx, "PATCH", "/api/admin/clinics/${enc(clinicId)}/queue/pause", body = body, auth = true, parser = { j, _ ->
+            j.optBoolean("queuePaused")
+        }, onDone = onDone)
+    }
+
+    fun getVisitPreparation(ctx: Context, visitId: String, onDone: (ApiResult<VisitPreparation>) -> Unit) {
+        runAsync(ctx, "GET", "/api/visit-requests/${enc(visitId)}/preparation", auth = true, parser = { j, _ ->
+            parsePreparation(j.getJSONObject("preparation"))
+        }, onDone = onDone)
+    }
+
+    fun saveVisitPreparation(
+        ctx: Context,
+        visitId: String,
+        checklist: List<PrepChecklistItem>,
+        questionsText: String,
+        personalNotes: String,
+        shareQuestionsWithClinic: Boolean,
+        onDone: (ApiResult<VisitPreparation>) -> Unit
+    ) {
+        val arr = JSONArray()
+        for (item in checklist) {
+            arr.put(JSONObject().put("id", item.id).put("label", item.label).put("done", item.done))
+        }
+        val body = JSONObject()
+            .put("checklist", arr)
+            .put("questionsText", questionsText)
+            .put("personalNotes", personalNotes)
+            .put("shareQuestionsWithClinic", shareQuestionsWithClinic)
+        runAsync(ctx, "PUT", "/api/visit-requests/${enc(visitId)}/preparation", body = body, auth = true, parser = { j, _ ->
+            parsePreparation(j.getJSONObject("preparation"))
+        }, onDone = onDone)
+    }
+
+    fun submitVerifiedReview(
+        ctx: Context,
+        doctorId: String,
+        stars: Int,
+        comment: String,
+        anonymousDisplay: Boolean,
+        onDone: (ApiResult<DoctorProfile>) -> Unit
+    ) {
+        val body = JSONObject()
+            .put("stars", stars)
+            .put("comment", comment)
+            .put("anonymousDisplay", anonymousDisplay)
+        runAsync(ctx, "POST", "/api/doctors/${enc(doctorId)}/reviews", body = body, auth = true, parser = { j, _ ->
+            parseDoctor(j.getJSONObject("doctor"))
+        }, onDone = onDone)
+    }
+
+    private fun parseQueueTicket(o: JSONObject) = QueueTicket(
+        id = o.optString("id"),
+        clinicId = o.optString("clinicId"),
+        clinicName = o.optString("clinicName"),
+        doctorId = if (o.isNull("doctorId")) null else o.optString("doctorId"),
+        doctorName = o.optString("doctorName"),
+        visitRequestId = o.optString("visitRequestId"),
+        confirmationRef = o.optString("confirmationRef"),
+        ticketNumber = o.optString("ticketNumber"),
+        queueDate = o.optString("queueDate"),
+        status = o.optString("status", "WAITING"),
+        positionOrder = o.optInt("positionOrder"),
+        peopleAhead = o.optInt("peopleAhead"),
+        approximatePosition = o.optInt("approximatePosition", 1),
+        currentCalledTicket = if (o.isNull("currentCalledTicket")) null else o.optString("currentCalledTicket"),
+        estimatedWaitMinutes = if (o.isNull("estimatedWaitMinutes")) null else o.optInt("estimatedWaitMinutes"),
+        queuePaused = o.optBoolean("queuePaused"),
+        patientName = o.optString("patientName"),
+        updatedAt = o.optLong("updatedAt")
+    )
+
+    private fun parsePreparation(o: JSONObject) = VisitPreparation(
+        visitRequestId = o.optString("visitRequestId"),
+        requiredDocuments = parseStringList(o.optJSONArray("requiredDocuments")),
+        checklist = parseList(o.optJSONArray("checklist")) { i ->
+            PrepChecklistItem(i.optString("id"), i.optString("label"), i.optBoolean("done"))
+        },
+        questionsText = o.optString("questionsText"),
+        personalNotes = o.optString("personalNotes"),
+        shareQuestionsWithClinic = o.optBoolean("shareQuestionsWithClinic"),
+        updatedAt = if (o.isNull("updatedAt")) null else o.optLong("updatedAt"),
+        timeline = parseList(o.optJSONArray("timeline")) { e ->
+            TimelineEvent(e.optString("id"), e.optString("eventType"), e.optLong("timestamp"))
+        }
+    )
 
     // ------------------------------------------------------------------ Go-Ready Confirmation
 
@@ -238,6 +631,7 @@ object ApiClient {
         arrivalWindowMinutes: Int,
         requestedArrivalStart: Long,
         requestedArrivalEnd: Long,
+        patientNote: String = "",
         onDone: (ApiResult<VisitRequest>) -> Unit
     ) {
         val body = JSONObject()
@@ -245,13 +639,15 @@ object ApiClient {
             .put("arrivalWindowMinutes", arrivalWindowMinutes)
             .put("requestedArrivalStart", requestedArrivalStart)
             .put("requestedArrivalEnd", requestedArrivalEnd)
+            .put("patientNote", patientNote.trim())
         runAsync(ctx, "POST", "/api/visit-requests", body = body, auth = true, parser = { j, _ ->
             parseVisit(j.getJSONObject("visitRequest"))
         }, onDone = onDone)
     }
 
     fun listVisitRequests(ctx: Context, onDone: (ApiResult<List<VisitRequest>>) -> Unit) {
-        runAsync(ctx, "GET", "/api/visit-requests", auth = true, parser = { j, _ ->
+        runAsync(ctx, "GET", "/api/visit-requests", auth = true, parser = { j, raw ->
+            LocalCache.saveRaw(ctx, "visits", raw)
             parseList(j.optJSONArray("visitRequests")) { parseVisit(it) }
         }, onDone = onDone)
     }
@@ -499,6 +895,32 @@ object ApiClient {
         remainingSeconds = o.optInt("remainingSeconds")
     )
 
+    fun parseClinicPublic(o: JSONObject): Clinic = parseClinic(o)
+    fun parseDoctorPublic(o: JSONObject): DoctorProfile = parseDoctor(o)
+    fun parseVisitPublic(o: JSONObject): VisitRequest = parseVisit(o)
+
+    private fun parseClinicPulse(o: JSONObject?): ClinicPulse? {
+        if (o == null) return null
+        val nextWin = o.optJSONObject("nextAvailableWindow")
+        return ClinicPulse(
+            clinicStatus = o.optString("clinicStatus", "UNKNOWN"),
+            doctorStatus = o.optString("doctorStatus", "UNKNOWN"),
+            walkInStatus = o.optString("walkInStatus", "UNKNOWN"),
+            availableDoctorsCount = o.optInt("availableDoctorsCount"),
+            acceptingWalkInsCount = o.optInt("acceptingWalkInsCount"),
+            totalDoctorsCount = o.optInt("totalDoctorsCount"),
+            waitEstimateMinutes = if (o.isNull("waitEstimateMinutes")) null else o.optInt("waitEstimateMinutes"),
+            nextAvailableWindowStart = nextWin?.optLong("start")?.takeIf { it > 0L },
+            nextAvailableWindowEnd = nextWin?.optLong("end")?.takeIf { it > 0L },
+            freshness = Freshness.parse(o.optString("freshness")),
+            freshWindowMinutes = o.optInt("freshWindowMinutes", 15),
+            lastUpdatedAt = if (o.isNull("lastUpdatedAt")) null else o.optLong("lastUpdatedAt"),
+            minutesSinceUpdate = if (o.isNull("minutesSinceUpdate")) null else o.optInt("minutesSinceUpdate"),
+            source = o.optString("source", "UNCONFIRMED"),
+            verifiedClinic = o.optBoolean("verifiedClinic", false)
+        )
+    }
+
     private fun parseClinic(o: JSONObject): Clinic {
         val lc = o.optJSONObject("localClock")
         val clockLabel = lc?.let { "${it.optString("formattedTime")} ${it.optString("tzName")}" }
@@ -527,7 +949,11 @@ object ApiClient {
             verifiedOnSiteCount = o.optInt("verifiedOnSiteCount"),
             acceptingWalkInsCount = o.optInt("acceptingWalkInsCount"),
             distanceKm = if (o.isNull("distanceKm")) null else o.optDouble("distanceKm"),
-            qrVerification = o.optJSONObject("qrVerification")?.let { parseQr(it) }
+            qrVerification = o.optJSONObject("qrVerification")?.let { parseQr(it) },
+            description = o.optString("description", ""),
+            specialties = parseStringList(o.optJSONArray("specialties")),
+            clinicPulse = parseClinicPulse(o.optJSONObject("clinicPulse")),
+            isSaved = o.optBoolean("isSaved", false)
         )
     }
 
@@ -639,6 +1065,8 @@ object ApiClient {
         updatedAt = o.optLong("updatedAt"),
         queueWaitAvailable = o.optBoolean("queueWaitAvailable"),
         queueWaitMinutes = if (o.isNull("queueWaitMinutes")) null else o.optInt("queueWaitMinutes"),
-        visitPassQrPayload = if (o.isNull("visitPassQrPayload")) null else o.optString("visitPassQrPayload")
+        visitPassQrPayload = if (o.isNull("visitPassQrPayload")) null else o.optString("visitPassQrPayload"),
+        patientNote = o.optString("patientNote", ""),
+        lifecycleStatus = o.optString("lifecycleStatus", "")
     )
 }

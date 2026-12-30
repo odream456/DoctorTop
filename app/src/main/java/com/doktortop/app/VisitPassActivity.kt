@@ -39,6 +39,7 @@ class VisitPassActivity : AppCompatActivity() {
     private lateinit var ivQr: ImageView
     private lateinit var details: LinearLayout
     private lateinit var btnCancel: MaterialButton
+    private lateinit var btnLiveQueue: MaterialButton
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -55,10 +56,20 @@ class VisitPassActivity : AppCompatActivity() {
         ivQr = findViewById(R.id.ivPassQr)
         details = findViewById(R.id.passDetailsContainer)
         btnCancel = findViewById(R.id.btnPassCancel)
+        btnLiveQueue = findViewById(R.id.btnPassLiveQueue)
 
         findViewById<MaterialButton>(R.id.btnPassDirections).setOnClickListener {
             val v = visit ?: return@setOnClickListener
             Geo.openRoute(this, v.clinicLatitude, v.clinicLongitude)
+        }
+        findViewById<MaterialButton>(R.id.btnPassPrepare).setOnClickListener {
+            startActivity(android.content.Intent(this, VisitPrepActivity::class.java).putExtra(VisitPrepActivity.EXTRA_VISIT_ID, visitId))
+        }
+        findViewById<MaterialButton>(R.id.btnPassLanguageBridge).setOnClickListener {
+            startActivity(android.content.Intent(this, LanguageBridgeActivity::class.java))
+        }
+        btnLiveQueue.setOnClickListener {
+            startActivity(android.content.Intent(this, LiveQueueActivity::class.java))
         }
         btnCancel.setOnClickListener { confirmCancel() }
 
@@ -118,9 +129,11 @@ class VisitPassActivity : AppCompatActivity() {
             getString(R.string.wait_time_unavailable)
         }
         addRow(R.string.queue_wait_title, waitStr)
+        if (v.patientNote.isNotBlank()) addRow(R.string.visit_note_label, v.patientNote)
         if (v.responseMessage.isNotBlank()) addRow(R.string.clinic_note_label, v.responseMessage)
 
         btnCancel.visibility = if (v.status == VisitStatus.ACCEPTED) View.VISIBLE else View.GONE
+        btnLiveQueue.visibility = if (v.status == VisitStatus.ARRIVED) View.VISIBLE else View.GONE
     }
 
     private fun addRow(@StringRes label: Int, value: String) {

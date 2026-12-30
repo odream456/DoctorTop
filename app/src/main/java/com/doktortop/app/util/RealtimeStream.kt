@@ -4,6 +4,8 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import com.doktortop.app.data.AppPrefs
+import com.doktortop.app.demo.DemoNetworkBlockedException
+import com.doktortop.app.demo.DemoNetworkPolicy
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.net.HttpURLConnection
@@ -13,6 +15,7 @@ import java.net.URL
  * Lightweight Server-Sent Events (SSE) listener for real-time updates
  * (availability_updated, clinic_updated, visit_request_updated, qr_rotated).
  * Automatically reconnects with backoff if the connection drops.
+ * Enforces DemoNetworkPolicy so ZERO SSE connections open in Demo Mode.
  */
 class RealtimeStream(
     private val context: Context,
@@ -28,6 +31,10 @@ class RealtimeStream(
 
     fun start() {
         if (active) return
+        if (!DemoNetworkPolicy.isRemoteAllowed()) {
+            main.post { onConnectionChanged(false) }
+            return
+        }
         val token = AppPrefs.token(appCtx) ?: return
         active = true
         worker = Thread { loop(token) }.apply { isDaemon = true; start() }
@@ -47,7 +54,9 @@ class RealtimeStream(
             var conn: HttpURLConnection? = null
             try {
                 val base = AppPrefs.serverUrl(appCtx).trimEnd('/')
-                val url = URL("$base/api/events")
+                val urlStr = "$base/api/events"
+                DemoNetworkPolicy.assertRemoteAllowed(urlStr)
+                val url = URL(urlStr)
                 conn = (url.openConnection() as HttpURLConnection).apply {
                     requestMethod = "GET"
                     connectTimeout = 20_000
@@ -65,7 +74,7 @@ class RealtimeStream(
                     main.post { if (active) onConnectionChanged(true) }
                     BufferedReader(InputStreamReader(conn.inputStream, Charsets.UTF_8)).use { reader ->
                         var eventName = ""
-                        while (active) {
+                        while (active && DemoNetworkPolicy.isRemoteAllowed()) {
                             val line = reader.readLine() ?: break
                             if (line.startsWith("event:")) {
                                 eventName = line.removePrefix("event:").trim()
@@ -79,6 +88,9 @@ class RealtimeStream(
                         }
                     }
                 }
+            } catch (_: DemoNetworkBlockedException) {
+                active = false
+                break
             } catch (_: Exception) {
                 // Network interrupted or stream closed — reconnect below
             } finally {
@@ -86,7 +98,7 @@ class RealtimeStream(
                 currentConn = null
                 main.post { if (active) onConnectionChanged(false) }
             }
-            if (!active) break
+            if (!active || !DemoNetworkPolicy.isRemoteAllowed()) break
             try {
                 Thread.sleep(backoffMs)
                 backoffMs = (backoffMs * 2).coerceAtMost(12_000L)

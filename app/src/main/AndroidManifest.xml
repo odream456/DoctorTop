@@ -6,6 +6,8 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <application
         android:name=".DoktorApp"
@@ -26,13 +28,31 @@
         <activity android:name=".MainActivity" android:exported="false" />
         <activity android:name=".DoctorsActivity" android:exported="false" />
         <activity android:name=".DoctorDetailActivity" android:exported="false" />
+        <activity android:name=".ClinicDetailActivity" android:exported="false" />
         <activity android:name=".ConfirmVisitActivity" android:exported="false" />
         <activity android:name=".VisitPassActivity" android:exported="false" />
+        <activity android:name=".VisitPrepActivity" android:exported="false" />
+        <activity android:name=".LiveQueueActivity" android:exported="false" />
+        <activity android:name=".CompareClinicsActivity" android:exported="false" />
+        <activity android:name=".QrScannerActivity" android:exported="false" />
+        <activity android:name=".MyVisitsActivity" android:exported="false" />
+        <activity android:name=".SavedClinicsActivity" android:exported="false" />
+        <activity android:name=".NotificationsActivity" android:exported="false" />
         <activity android:name=".MapActivity" android:exported="false" />
         <activity android:name=".CheckerActivity" android:exported="false" />
         <activity android:name=".AccountActivity" android:exported="false" />
         <activity android:name=".DoctorDashboardActivity" android:exported="false" />
         <activity android:name=".AdminActivity" android:exported="false" />
+        <!-- DoctorTop 5.1 Innovation Layer + Isolated Demo Sandbox -->
+        <activity android:name=".InnovationCenterActivity" android:exported="false" />
+        <activity android:name=".GuidedDemoActivity" android:exported="false" />
+        <activity android:name=".ServiceRadarActivity" android:exported="false" />
+        <activity android:name=".TripReadinessActivity" android:exported="false" />
+        <activity android:name=".ServiceRecoveryActivity" android:exported="false" />
+        <activity android:name=".AccessMapActivity" android:exported="false" />
+        <activity android:name=".LanguageBridgeActivity" android:exported="false" />
+        <activity android:name=".CareCircleActivity" android:exported="false" />
+        <activity android:name=".FollowUpLoopActivity" android:exported="false" />
         <receiver android:name=".ReminderReceiver" android:exported="false" />
     </application>
 </manifest>

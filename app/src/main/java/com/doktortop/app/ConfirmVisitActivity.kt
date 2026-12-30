@@ -49,6 +49,7 @@ class ConfirmVisitActivity : AppCompatActivity() {
     private lateinit var btnCancel: MaterialButton
     private lateinit var btnSend: MaterialButton
     private lateinit var radioGroup: RadioGroup
+    private lateinit var etVisitNote: com.google.android.material.textfield.TextInputEditText
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -72,6 +73,7 @@ class ConfirmVisitActivity : AppCompatActivity() {
         btnCancel = findViewById(R.id.btnCancelVisit)
         btnSend = findViewById(R.id.btnSendConfirm)
         radioGroup = findViewById(R.id.radioArrivalGroup)
+        etVisitNote = findViewById(R.id.etVisitNote)
 
         btnSend.setOnClickListener { submitRequest() }
         btnPass.setOnClickListener {
@@ -138,9 +140,10 @@ class ConfirmVisitActivity : AppCompatActivity() {
         val startMs = now + offsetMins * 60_000L
         val endMs = startMs + windowMins * 60_000L
 
+        val note = etVisitNote.text?.toString()?.trim() ?: ""
         btnSend.isEnabled = false
         progress.visibility = View.VISIBLE
-        ApiClient.createVisitRequest(this, docId, windowMins, startMs, endMs) { res ->
+        ApiClient.createVisitRequest(this, docId, windowMins, startMs, endMs, note) { res ->
             if (isFinishing || isDestroyed) return@createVisitRequest
             progress.visibility = View.GONE
             btnSend.isEnabled = true

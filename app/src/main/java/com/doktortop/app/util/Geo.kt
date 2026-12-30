@@ -28,6 +28,7 @@ object Geo {
 
     fun format1(value: Double): String = IntlFormat.formatDecimal(value, 1, Locale.getDefault())
     fun format5(value: Double): String = IntlFormat.formatDecimal(value, 5, Locale.getDefault())
+    fun formatKm(km: Double): String = "${format1(km)} km"
 
     fun openRoute(context: Context, lat: Double, lng: Double) {
         val uri = Uri.parse("https://www.google.com/maps/dir/?api=1&destination=$lat,$lng")
